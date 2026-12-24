@@ -1,0 +1,114 @@
+// Studion på duken: backlotten överst, hallarna, rummen, ladbiografen och gatan. Allt ritas i 2×2-pixlar.
+// Rörelserna (skådespelare, team, hund, publik) lever här. Reglerna och pengarna ligger i studio.js.
+import * as G from './grafik.js';
+import * as M from './studio.js';
+import { FIKA } from './balans.js';
+const F = window.FIGUR, W = 416, HX = 12, RX = 16, r2 = G.rita2;
+export const H = { hall: 208, rum: 128, bio: 200, gata: 132 };
+const RUMMEN = ['loge', 'kostym', 'smink', 'klipp', 'fika', 'tavla'];
+const BACK = [['gata', 'kran', 'vind'], ['regn', 'drake', 'gronduk'], ['tank', 'fontan', 'orkester'], ['stunt', 'rok']], BACKH = [126, 104, 104, 72];
+let duk, g, bw = 390, bh = 844, t = 0, y0 = 0, mal = null, topp = 120, bott = 90;
+export let L = null;   // den uträknade layouten
+export const oy = () => Math.round(y0 / 2) * 2, ox = () => Math.round((bw - W) / 4) * 2;
+export const tier = () => (M.niva() > 6 ? 2 : M.niva() > 3 ? 1 : 0);
+
+export function start(c) { duk = c; g = c.getContext('2d', { alpha: false }); storlek(); lagg(); y0 = hem(); }
+export function storlek(tp = topp, bt = bott) { topp = tp; bott = bt; bw = innerWidth; bh = innerHeight; duk.width = bw; duk.height = bh; g.imageSmoothingEnabled = false; if (L) y0 = klamp(y0); }
+export function lagg() {
+  const l = { back: [], hallar: [] }; let y = 76; BACK.forEach((rad, i) => { const har = rad.filter((k) => M.har('pryl:' + k)); if (har.length) { l.back.push({ y, h: BACKH[i], har }); y += BACKH[i]; } }); if (!l.back.length) y += 40; l.angsslut = y; y += 14;
+  l.byggnad = y; const n = M.S.hallar.length; if (n < 4) { l.tomt = y; y += H.hall + 6; } l.hus = y; for (let i = n - 1; i >= 0; i--) { l.hallar[i] = y; y += H.hall; }
+  l.rum = {}; RUMMEN.forEach((k, i) => { l.rum[k] = { x: RX + (i % 3) * 128, y: y + (i > 2 ? H.rum : 0) }; }); y += H.rum * 2; l.bio = y; y += H.bio; l.gata = y; y += H.gata; l.h = y; L = l; return l;
+}
+const klamp = (v) => Math.max(-topp, Math.min(L.h - bh + bott, v));
+export const hem = () => klamp(L.hallar[0] - Math.max(topp + 6, (bh - H.hall) / 2 - 60));
+export function skrolla(dy) { mal = null; y0 = klamp(y0 + dy); }
+export function akTill(y, direkt) { const v = klamp(y - topp - Math.max(20, (bh - topp - bott - H.hall) / 2)); if (direkt) { y0 = v; mal = null; } else mal = v; }
+export const vyTill = (x, y) => [x + ox(), y - oy()];
+
+// ---------- publiken ----------
+const folk = [], bubblor = []; let nastaFolk = 0, nastaFika = 4;
+const PLATS = []; for (let r = 0; r < 3; r++) for (const x of [68, 112, 156, 200, 244, 288, 332]) PLATS.push([x + 4, 138 + r * 24, r]);
+export const maxFolk = () => Math.min(PLATS.length, 4 + M.niva() + (M.sparNiva('biograf') >> 1));
+function nyGast() {
+  const ledig = PLATS.filter((p) => !folk.some((f) => f.plats === p)); if (!ledig.length || folk.length >= maxFolk()) return; const plats = ledig[Math.random() * ledig.length | 0], v = Math.random() < 0.5;
+  folk.push({ look: G.slumpLook(Math.random), plats, x: v ? -30 : W + 30, y: H.bio + 60 + Math.random() * 40, dir: v ? 3 : 2, lage: 'in', fas: Math.random() * 9, sitt: 22 + Math.random() * 40, fart: 52 + Math.random() * 22 });
+}
+export function publikfest(n = 6) { for (let i = 0; i < n; i++) setTimeout(nyGast, i * 300); for (const f of folk) if (f.lage === 'sitt') f.jubel = 2.4; }
+function stegFolk(dt) {
+  nastaFolk -= dt; if (nastaFolk <= 0) { nyGast(); nastaFolk = 2.5 + Math.random() * 4; }
+  for (let i = folk.length; i--;) { const f = folk[i], ga = (tx, ty) => { const dx = tx - f.x, dy = ty - f.y, s = f.fart * dt; if (Math.abs(dy) > 2 && (f.lage === 'upp' || Math.abs(dx) < 2)) { f.dir = dy > 0 ? 0 : 1; f.y += Math.sign(dy) * Math.min(s, Math.abs(dy)); return false; } if (Math.abs(dx) > 2) { f.dir = dx > 0 ? 3 : 2; f.x += Math.sign(dx) * Math.min(s, Math.abs(dx)); return false; } return true; };
+    if (f.lage === 'in') { if (ga(f.plats[0], f.y)) f.lage = 'upp'; } else if (f.lage === 'upp') { if (ga(f.plats[0], f.plats[1])) { f.lage = 'sitt'; f.dir = 1; } }
+    else if (f.lage === 'sitt') { f.sitt -= dt; f.jubel = Math.max(0, (f.jubel || 0) - dt); if (Math.random() < dt * 0.03) f.jubel = 1.2; if (f.sitt <= 0 && !f.bubbla) f.lage = 'ner'; }
+    else if (f.lage === 'ner') { if (ga(f.x, H.bio + 54)) { f.lage = 'ut'; f.mot = Math.random() < 0.5 ? -40 : W + 40; } } else if (ga(f.mot, f.y)) folk.splice(i, 1); }
+  nastaFika -= dt; if (nastaFika <= 0) { nastaFika = FIKA.var; const l = folk.filter((f) => f.lage === 'sitt' && !f.bubbla); if (l.length && folk.filter((f) => f.bubbla).length < 3 && M.S.guideKlar) { const f = l[Math.random() * l.length | 0]; f.bubbla = 1; f.bt = 0; } }
+}
+// ---------- hunden Klappa ----------
+const hund = { x: 262, lage: 'sitt', vand: true, t: 2, hall: 0, skall: 0 };
+export function skall(hall) { if (hall != null) hund.hall = hall; hund.skall = 1.1; }
+function stegHund(dt) {
+  hund.skall = Math.max(0, hund.skall - dt); if (hund.skall) return; hund.t -= dt; if (hund.lage === 'ga') { const d = hund.mal - hund.x; hund.vand = d < 0; if (Math.abs(d) < 3) { hund.lage = 'sitt'; hund.t = 3 + Math.random() * 5; } else hund.x += Math.sign(d) * 46 * dt; }
+  else if (hund.t <= 0) { if (hund.lage === 'sitt' && Math.random() < 0.25) { hund.lage = 'sov'; hund.t = 6; } else { hund.lage = 'ga'; hund.mal = 40 + Math.random() * 240; } }
+}
+// ---------- effekter ----------
+const partiklar = [];
+export function damm(x, y, n = 14) { for (let i = 0; i < n; i++) partiklar.push({ x: x + (Math.random() - 0.5) * 80, y: y + (Math.random() - 0.5) * 24, vx: (Math.random() - 0.5) * 60, vy: -20 - Math.random() * 40, l: 0.7 + Math.random() * 0.4, f: ['#e8d8b8', '#d0bc98', '#fff8ec'][i % 3], s: 6 }); }
+export function gnistor(x, y, n = 18) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, v = 40 + Math.random() * 90; partiklar.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 40, l: 0.6 + Math.random() * 0.5, f: ['#f6d050', '#fff8ec', '#e8604c', '#5cb0a8'][i % 4], s: 4, ty: 160 }); } }
+export function steg(dt) {
+  t += dt; if (mal != null) { const d = mal - y0; y0 += d * Math.min(1, dt * 7); if (Math.abs(d) < 1) { y0 = mal; mal = null; } } stegFolk(dt); stegHund(dt);
+  for (let i = partiklar.length; i--;) { const p = partiklar[i]; p.l -= dt; if (p.l <= 0) { partiklar.splice(i, 1); continue; } p.x += p.vx * dt; p.y += p.vy * dt; p.vy += (p.ty || 30) * dt; }
+}
+// ---------- ritningen ----------
+const fig = (look, anim, dir, fas, x, y) => { const A = F.ANIM[anim] || F.ANIM.idle; skugga(x, y); F.rita(g, look, anim, dir, Math.floor((t + fas) * A.fps), Math.round(x / 2) * 2, Math.round(y / 2) * 2); };
+const skugga = (x, y, b = 11) => { g.fillStyle = 'rgba(70,40,30,.26)'; const X = Math.round(x / 2) * 2, Y = Math.round(y / 2) * 2; g.fillRect(X - b, Y - 2, b * 2, 4); g.fillRect(X - b + 4, Y - 4, b * 2 - 8, 8); };
+const spegel = (c, x, y) => { g.save(); g.translate(Math.round(x / 2) * 2 + c.width * 2, Math.round(y / 2) * 2); g.scale(-1, 1); g.drawImage(c, 0, 0, c.width * 2, c.height * 2); g.restore(); };
+const REPLIK = ['wave', 'idle', 'dans', 'idle', 'jubel', 'idle', 'fniss', 'stracka'];
+function ritaHund(x, y) { const l = hund.skall ? 'skall' : hund.lage, c = G.klappa(l, Math.floor(t * (l === 'ga' ? 8 : l === 'skall' ? 7 : 2))); skugga(x + 26, y + 40, 18); (hund.vand ? spegel : r2.bind(null, g))(c, x, y); }
+function hallen(i, y) {
+  const T = tier(), f = M.S.hallar[i], klar = M.arKlar(i), s = (k) => M.sparNiva(k), kam = s('kamera'), lam = s('lampor'); r2(g, G.hall(T), HX, y);
+  const bygger = f && (Date.now() - f.start) / 1000 < 2.2, st = M.S.valdStil.alla || '';
+  if (f) { const c = G.kuliss(f.kuliss, st), up = bygger ? Math.max(0, 1 - (Date.now() - f.start) / 1400) : 0; if (up) { g.save(); g.beginPath(); g.rect(HX, y + 6, 392, 122); g.clip(); r2(g, c, 90, y + 8 + up * 120); g.restore(); } else r2(g, c, 90, y + 8); }
+  else { g.fillStyle = 'rgba(58,42,48,.28)'; for (let x = 96; x < 320; x += 12) { g.fillRect(x, y + 20, 6, 2); g.fillRect(x, y + 118, 6, 2); } for (let v = 20; v < 118; v += 12) { g.fillRect(96, y + v, 2, 6); g.fillRect(318, y + v, 2, 6); } r2(g, G.lada(), 270, y + 92); r2(g, G.lada(), 240, y + 98); }
+  r2(g, G.lampa(lam), 44, y + 36); spegel(G.lampa(lam), 326, y + 36);
+  if (f && !klar && !bygger) { g.fillStyle = 'rgba(255,226,120,.13)'; for (let k = 0; k < 5; k++) { g.fillRect(80 + k * 10, y + 44 + k * 16, 60, 16); g.fillRect(276 - k * 10, y + 44 + k * 16, 60, 16); } }
+  if (M.har('pryl:rals')) r2(g, G.rals(), 180, y + 186);
+  if (f) { const LK = G.look(f.stjarna, f.genre);
+    if (bygger) { fig(G.TEAMLOOK[i % 4], 'sa', 3, 0, 120, y + 146); fig(G.TEAMLOOK[(i + 1) % 4], 'pick', 2, 0.4, 296, y + 146); fig(LK, 'idle', 0, 0, 208, y + 160); }
+    else { const n = Math.floor((t + i * 3) / 2.4) % REPLIK.length, a = klar ? 'jubel' : REPLIK[n]; fig(LK, a, 0, i, 192, y + 148); fig(G.TEAMLOOK[(i + 2) % 4], klar ? 'klappa' : 'idle', 3, 1.7, 122, y + 146); const m = (i + f.nr) % 4; fig(motspel(f), klar ? 'jubel' : REPLIK[(n + 3) % 8], 0, 2 + m, 238, y + 146); const b = G.bom(s('ljud')); r2(g, b, 150 + Math.round(Math.sin(t * 1.2) * 3) * 2, y + 74); } }
+  else { const x = 180 + Math.sin(t * 0.35 + i * 2) * 70, d = Math.cos(t * 0.35 + i * 2) > 0 ? 3 : 2; fig(G.TEAMLOOK[i % 4], 'walk', d, 0, x, y + 152); }
+  // regissören går mellan hallarna: sitter i den hall som spelar in (annars hall 1)
+  const reg = regihall(); if (reg === i) { r2(g, G.stol(M.S.agt.debut), 62, y + 140); fig(G.REGI, f && !klar ? 'klappa' : 'idle', f ? 3 : 0, 0, 92, y + 182); }
+  const kx = M.har('pryl:rals') && f && !klar ? 300 + Math.round(Math.sin(t * 0.5) * 14) * 2 : 318; skugga(kx + 34, y + 204, 26); spegel(G.kamera(M.S.agt.filmstad ? 9 : kam), kx, y + 126);
+  if (hund.hall === i) ritaHund(hund.x, y + 154);
+}
+const MOT = new Map(); const motspel = (f) => { if (!MOT.has(f.nr)) { if (MOT.size > 12) MOT.clear(); const l = M.skadisar().filter((k) => k !== f.stjarna && !M.S.hallar.some((q) => q && q.stjarna === k)); MOT.set(f.nr, G.look(l[f.nr % Math.max(1, l.length)] || 'gus', f.genre)); } return MOT.get(f.nr); };
+export const regihall = () => { const i = M.S.hallar.findIndex((f) => f && !M.arKlar(M.S.hallar.indexOf(f))); return i < 0 ? 0 : i; };
+function bion(y) {
+  const n = M.sparNiva('biograf'); r2(g, G.bio(n, tier()), HX, y); const s = M.S.sist; g.save(); g.beginPath(); g.rect(HX + 116, y + 16, 160, 84); g.clip(); g.fillStyle = '#fff8ec'; g.fillRect(HX + 116, y + 16, 160, 84);
+  if (s) { r2(g, G.kuliss(s.kuliss, ''), HX + 78, y + 2); F.rita(g, G.look(s.stjarna, s.genre), REPLIK[Math.floor(t / 1.6) % 8], 0, Math.floor(t * 6), HX + 196 + Math.round(Math.sin(t * 0.7) * 12) * 2, y + 98); } else { g.fillStyle = '#e8d8b8'; for (let i = 0; i < 6; i++) g.fillRect(HX + 124 + i * 26, y + 54, 12, 4); } g.restore();
+  for (let r = 0; r < 3; r++) for (const f of folk) if (f.lage === 'sitt' && f.plats[2] === r) { F.rita(g, f.look, f.jubel ? 'jubel' : 'idle', 1, Math.floor((t + f.fas) * (f.jubel ? 10 : 3)), f.x, y + f.plats[1]); }
+}
+export function rita() {
+  const Y = oy(), X = ox(), T = tier(); g.setTransform(1, 0, 0, 1, 0, 0); const syns = (y, h) => y + h > Y && y < Y + bh; g.fillStyle = '#6fb04e'; g.fillRect(0, 0, bw, bh); g.setTransform(1, 0, 0, 1, X, -Y);
+  const v0 = -Math.ceil((X + 32) / 32) * 32; for (let y = Math.floor(Y / 32) * 32; y < Y + bh; y += 32) for (let x = v0; x < bw - X; x += 32) { const v = (Math.abs(x * 7 + y * 13) / 32 | 0) % 5; r2(g, y >= L.gata + 30 && y < L.gata + 120 ? G.gata(v & 3) : G.gras(v === 4 ? 2 : v & 1), x, y); }
+  if (syns(-160, 250)) for (let r = 0; r < 4; r++) for (let x = v0 - 20 + (r & 1) * 30; x < bw - X; x += 58) r2(g, G.trad((x + r * 3) % 7 === 0 ? 1 : 0), x, -130 + r * 34);
+  for (const b of L.back) if (syns(b.y, b.h)) { const sum = b.har.reduce((s, k) => s + G.pryl(k).width * 2, 0), m = (W - sum) / (b.har.length + 1); let x = m; for (const k of b.har) { const c = G.pryl(k); skugga(x + c.width, b.y + b.h - 6, c.width - 8); r2(g, c, x, b.y + b.h - 6 - c.height * 2); x += c.width * 2 + m; } }
+  if (!L.back.length && syns(76, 60)) { r2(g, G.buske(0), 60, 84); r2(g, G.buske(1), 300, 92); r2(g, G.trad(1), 340, 40); }
+  if (L.tomt != null && syns(L.tomt, H.hall)) r2(g, G.tomt(), HX, L.tomt);
+  if (syns(L.hus, L.gata - L.hus)) { g.fillStyle = '#5a3a30'; g.fillRect(HX - 4, L.hus - 6, 400, L.gata - L.hus + 6); g.fillStyle = ['#a8563f', '#3f8f8a', '#e8b23a'][T]; g.fillRect(HX - 8, L.hus - 16, 408, 12); g.fillStyle = 'rgba(255,248,236,.35)'; g.fillRect(HX - 8, L.hus - 16, 408, 2); }
+  L.hallar.forEach((y, i) => syns(y - 30, H.hall + 60) && hallen(i, y));
+  const lediga = M.skadisar().filter((k) => !M.S.hallar.some((f) => f && f.stjarna === k)); RUMMEN.forEach((k, i) => { const p = L.rum[k]; if (!syns(p.y, H.rum)) return; r2(g, G.rum(k, M.sparNiva(k), T), p.x, p.y); const s = lediga[(i * 5 + Math.floor(t / 40)) % lediga.length]; if (s && (M.sparNiva(k) || i === 0) && lediga.indexOf(s) >= 0 && i < lediga.length) fig(G.look(s), ['stracka', 'dans', 'wave', 'idle', 'fniss', 'klappa'][i], 0, i * 1.3, p.x + (k === 'loge' ? 92 : 98), p.y + 122); });
+  if (syns(L.bio, H.bio)) bion(L.bio);
+  if (syns(L.gata, H.gata + 80)) { for (const x of [20, 372]) r2(g, G.lykta(), x, L.gata - 24); r2(g, G.buske(0), 130, L.gata + 4); r2(g, G.buske(1), 250, L.gata + 4); }
+  for (const f of folk.filter((f) => f.lage !== 'sitt').sort((a, b) => a.y - b.y)) fig(f.look, 'walk', f.dir, f.fas, f.x, L.bio + f.y);
+  for (const f of folk) if (f.bubbla) { f.bt = Math.min(1, (f.bt || 0) + 0.12); const hopp = Math.round(Math.sin(t * 3 + f.fas)) * 2, x = f.x - 18, y = L.bio + f.y - 96 + hopp + (1 - f.bt) * 14; g.fillStyle = '#5a3a30'; g.fillRect(x - 4, y - 2, 44, 42); g.fillStyle = '#fffaf0'; g.fillRect(x - 2, y, 40, 38); g.fillStyle = '#5a3a30'; g.fillRect(x + 14, y + 40, 8, 4); g.drawImage(G.ikon('fika'), x, y, 36, 36); }
+  for (const p of partiklar) { g.fillStyle = p.f; g.fillRect(Math.round(p.x / 2) * 2, Math.round(p.y / 2) * 2, p.s, p.s); }
+}
+// ---------- vad man trycker på → { typ, … } ----------
+export function traff(px, py) {
+  const x = px - ox(), y = py + oy(); for (const f of folk) if (f.bubbla && Math.abs(x - f.x) < 30 && Math.abs(y - (L.bio + f.y - 76)) < 34) return { typ: 'fika', f, x: f.x, y: L.bio + f.y - 80 };
+  const hy = L.hallar[hund.hall]; if (hy != null && x > hund.x - 6 && x < hund.x + 60 && y > hy + 144 && y < hy + 206) return { typ: 'hund', x: hund.x + 26, y: hy + 160 };
+  for (let i = 0; i < L.hallar.length; i++) if (y >= L.hallar[i] && y < L.hallar[i] + H.hall) return { typ: 'hall', i }; for (const k in L.rum) { const p = L.rum[k]; if (x >= p.x && x < p.x + 128 && y >= p.y && y < p.y + 128) return { typ: 'rum', k }; }
+  if (L.tomt != null && y >= L.tomt && y < L.tomt + H.hall) return { typ: 'tomt' }; if (y >= L.bio && y < L.bio + H.bio) return { typ: 'bio' }; if (y >= 60 && y < L.byggnad) return { typ: 'backlot' }; return null;
+}
+export const fikat = (f) => { f.bubbla = 0; f.jubel = 1.2; f.sitt += 8; };
+export const folkAntal = () => folk.length;
