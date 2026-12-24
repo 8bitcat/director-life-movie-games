@@ -256,7 +256,7 @@ export default {
  "Up Mount Maybe": "De Misschienberg op",
  "Space": "Ruimte",
  "Moon": "Maan",
- "Saucepan Astronauts": "De steelpanastronauten",
+ "Saucepan Astronauts": "De steelpan-astronauten",
  "Goodnight, Pluto": "Welterusten, Pluto",
  "The Moon Is Late": "De maan is te laat",
  "Lost Sock in Orbit": "Sok zoek in de ruimte",

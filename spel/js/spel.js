@@ -42,7 +42,7 @@ Object.assign(App, {
       setTimeout(() => { V.damm(208, y + 90, 40); V.gnistor(208, y + 70, 30); ljud('jubel'); }, 550);
     }
     const d = S.beskriv(p); if (p.typ === 'genre') konfetti(20);
-    lapp(p.typ === 'genre' ? L(['New genre: {0}', 'Ny genre: {0}'], d.namn) : p.typ === 'skadis' ? L(['{0} joins the studio!', '{0} börjar i studion!'], d.namn) : d.namn, p.typ === 'spar' ? p.vad : 'bock');
+    if (p.typ !== 'spar' || !ruta()) lapp(p.typ === 'genre' ? L(['New genre: {0}', 'Ny genre: {0}'], d.namn) : p.typ === 'skadis' ? L(['{0} joins the studio!', '{0} börjar i studion!'], d.namn) : d.namn, p.typ === 'spar' ? p.vad : 'bock', true);
   },
   efterPremiar: (r) => {
     const f = r.f, d = M.dagNr(); if (M.S.idagFilmer?.dag !== d) M.S.idagFilmer = { dag: d, n: 0 }; M.S.idagFilmer.n++; P.h('premiar', { genre: f.genre, stjarnor: r.b }); App.spara(); if (Guide.kor()) return;
@@ -50,7 +50,7 @@ Object.assign(App, {
   },
   tackKop: () => { App.rita(); App.spara(); },
   rita: () => { V.lagg(); skyltar(true); hud(); },
-  guideSlut: (forst) => { if (forst) { lapp(L(['The studio is yours!', 'Studion är din!']), 'hall'); konfetti(30); } setTimeout(tomKo, 1500); },
+  guideSlut: (forst) => { if (forst) { lapp(L(['The studio is yours!', 'Studion är din!']), 'hall', true); konfetti(30); } setTimeout(tomKo, 1500); },
 });
 
 // ---------- händelser från studion ----------
@@ -58,7 +58,7 @@ let nyaF = [];
 M.lyssna((n, d) => {
   if (n === 'niva') { holdM += d.mynt; holdS += d.stoft; P.h('niva', { niva: d.niva }); setTimeout(() => stangAlla(), 350); iKo(() => S.nyNiva(d)); }
   if (n === 'funktion') { if (!nyaF.length) iKo(() => { const l = nyaF; nyaF = []; S.nyFunktion(l); }); nyaF.push(d); }
-  if (n === 'klar') iKo(() => { konfetti(90); lapp(L(['The whole film city is built!', 'Hela filmstaden är byggd!']), 'hall'); });
+  if (n === 'klar') iKo(() => { konfetti(90); lapp(L(['The whole film city is built!', 'Hela filmstaden är byggd!']), 'hall', true); });
 });
 sattHinder(() => Guide.kor());
 

@@ -5,7 +5,7 @@ export const GENRER = {
   aventyr: { namn: ['Adventure', 'Äventyr'], nara: ['sjo', 'western'], pryl: 'vind', farg: 0x52ac70, kuliss: ['Jungle', 'Djungel'],
     manus: [['The Upside-Down Map', 'Kartan upp och ner'], ['Lanterns of Oolong', 'Lyktorna i Oolong'], ['The Last Rope Bridge', 'Sista hängbron'], ['Temple of Teapots', 'Tekannornas tempel'], ['Up Mount Maybe', 'Uppför berget Kanske']] },
   rymd:    { namn: ['Space', 'Rymden'], nara: ['hjalte', 'rysare'], pryl: 'gronduk', farg: 0x4e5ca8, kuliss: ['Moon', 'Månen'],
-    manus: [['Saucepan Astronauts', 'Kastrullastronauterna'], ['Goodnight, Pluto', 'Godnatt, Pluto'], ['The Moon Is Late', 'Månen är försenad'], ['Lost Sock in Orbit', 'Strumpan i omloppsbana'], ['Captain Colander', 'Kapten Durkslag']] },
+    manus: [['Saucepan Astronauts', 'Kastrull-astronauterna'], ['Goodnight, Pluto', 'Godnatt, Pluto'], ['The Moon Is Late', 'Månen är försenad'], ['Lost Sock in Orbit', 'Strumpan i omloppsbana'], ['Captain Colander', 'Kapten Durkslag']] },
   kostym:  { namn: ['Costume drama', 'Kostymdrama'], nara: ['saga', 'deckare'], pryl: 'fontan', farg: 0xb07ad8, kuliss: ['Ballroom', 'Balsalen'],
     manus: [['The Duchess of Dust', 'Hertiginnan av Damm'], ['Letters to a Hat', 'Brev till en hatt'], ['A Waltz Too Many', 'En vals för mycket'], ['The Velvet Umbrella', 'Sammetsparaplyet'], ['Tea at Midnight', 'Te vid midnatt']] },
   rysare:  { namn: ['Spooky', 'Rysare'], nara: ['deckare', 'rymd'], pryl: 'rok', farg: 0x52307c, kuliss: ['Haunted house', 'Spökhuset'],

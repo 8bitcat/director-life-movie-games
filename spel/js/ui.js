@@ -25,7 +25,7 @@ export function oppnaRuta({ titel, ikonNamn, kropp, fot, mitt = false, stangbar 
   if (titel) { const h2 = e('h2', '', titel); r.titel = h2; bx.append(e('div', 'huvud', ikonNamn && ik(ikonNamn), h2, stangbar && kn('✕', 'rod', () => r.stang(), { cls: 'stang', id: 'stang' }))); }
   bx.append(kr); const ft = e('div', 'fot'); r.fot = ft; r.satt = (k, f) => { const y = kr.scrollTop; kr.replaceChildren(...[k].flat(3).filter(Boolean)); if (f !== undefined) { ft.replaceChildren(...[f].flat(3).filter(Boolean)); } if (ft.childNodes.length) { if (!ft.parentNode) bx.append(ft); } else ft.remove(); kr.scrollTop = y; requestAnimationFrame(mer); };
   // K6: «▼ 3 till» när listan fortsätter nedanför kanten
-  const mm = e('div', 'mer'); const mer = () => { const under = [...kr.querySelectorAll('.kort, .bit, .aff, h3')].filter((x) => x.getBoundingClientRect().top > kr.getBoundingClientRect().bottom - 12).length, vis = kr.scrollHeight - kr.clientHeight - kr.scrollTop > 24; if (!vis) { mm.remove(); return; } mm.textContent = under ? '↓ ' + L(['{0} more', '{0} till'], under) : '↓'; if (!mm.parentNode) { bx.append(mm); mm.style.top = 'auto'; } mm.style.bottom = (ft.parentNode ? ft.offsetHeight + 4 : 6) + 'px'; }; kr.addEventListener('scroll', mer, { passive: true });
+  const mm = e('div', 'mer'); const mer = () => { const under = [...kr.querySelectorAll('.kort, .bit, .aff, h3')].filter((x) => x.getBoundingClientRect().top > kr.getBoundingClientRect().bottom - 12).length, vis = kr.scrollHeight - kr.clientHeight - kr.scrollTop > 24; if (!vis) { mm.remove(); return; } mm.textContent = under ? '↓ ' + L(['{0} more', '{0} till'], under) : '↓'; if (!mm.parentNode) { bx.append(mm); mm.style.top = 'auto'; } mm.style.bottom = Math.max(6, bx.getBoundingClientRect().bottom - kr.getBoundingClientRect().bottom - 6) + 'px'; }; kr.addEventListener('scroll', mer, { passive: true });
   if (stangbar) sl.addEventListener('click', (ev) => { if (ev.target === sl) r.stang(); }); sl.append(bx); $('#slojor').append(sl); oppna.push(r); ljud('oppna'); const k = typeof kropp === 'function' ? kropp(r) : kropp, ff = typeof fot === 'function' ? fot(r) : fot; if (k !== undefined || ff !== undefined) r.satt(k ?? [], ff ?? []); return r;
 }
 export function stangAlla() { while (oppna.length) oppna[oppna.length - 1].stang(true); }
@@ -35,7 +35,8 @@ export const koLangd = () => ko.length;
 
 // ---------- lappar (en i taget), flygande mynt och konfetti ----------
 const lk = []; let lappNu = false;
-export function lapp(text, ikonNamn) { if (hinder() || lk.some((l) => l[0] === text)) return; lk.push([text, ikonNamn]); if (!lappNu) nastaLapp(); }
+// sen = vänta tills rutan är stängd, så att lappen aldrig ligger över rutans rubrik och flikar (K5)
+export function lapp(text, ikonNamn, sen) { if (sen && ruta()) return void setTimeout(() => lapp(text, ikonNamn, sen), 400); if (hinder() || lk.some((l) => l[0] === text)) return; lk.push([text, ikonNamn]); if (!lappNu) nastaLapp(); }
 function nastaLapp() { const l = lk.shift(); if (!l) { lappNu = false; return; } lappNu = true; const el = e('div', 'lapp', l[1] && ik(l[1]), l[0]); $('#lappar').append(el); setTimeout(() => { el.classList.add('bort'); setTimeout(() => { el.remove(); nastaLapp(); }, 200); }, 1700); }
 export function flyg(sort, x, y, n = 8, klar) {
   const m = $(sort === 'mynt' ? '#hmynt' : sort === 'stoft' ? '#hstoft' : '#nav [data-flik=affischer]')?.getBoundingClientRect(); if (!m) return klar?.(); const tx = m.left + 10, ty = m.top + 6; let kvar = n;

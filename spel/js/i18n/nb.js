@@ -256,7 +256,7 @@ export default {
  "Up Mount Maybe": "Opp på Kanskjetoppen",
  "Space": "Rommet",
  "Moon": "Månen",
- "Saucepan Astronauts": "Kasserolleastronautene",
+ "Saucepan Astronauts": "Kasserolle-astronautene",
  "Goodnight, Pluto": "God natt, Pluto",
  "The Moon Is Late": "Månen er forsinket",
  "Lost Sock in Orbit": "Sokk i bane rundt jorda",

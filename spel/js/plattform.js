@@ -31,7 +31,7 @@ const TESTKOP = Q.has('testkop');
 const NP = () => plug('NativePurchases');
 export const kanKopa = () => !!NP() || TESTKOP;
 const priser = {};
-export const prisText = (k) => priser[k] || PRODUKTER[k].usd;
+export const prisText = (k) => priser[k] || (NP() ? '...' : PRODUKTER[k].usd);
 // p7: ett köp visas bara när App Store har svarat med produkten (eller i proven med ?testkop=1)
 export const laddad = (k) => !!priser[k] || TESTKOP;
 let ge = () => false, harTx = () => false, sparaTx = () => {}, agt = () => false;
@@ -82,8 +82,8 @@ export async function aterstall(tyst = false){
 }
 export function startaButik(nar){
   const np = NP(); if(!np) return;
-  try { np.addListener?.('transactionUpdated', (tx) => { const k = bokfor(tx); if(k){ if(!kopPagar) h('kop'); nar?.(k); } }); } catch { /* ok */ }
-  np.getProducts({ productIdentifiers: Object.keys(PRODUKTER).map(k => PFX + k), productType: 'inapp' })
+  try { np.addListener?.('transactionUpdated', (tx) => { const k = bokfor(tx); if(k){ if(!kopPagar) h('kop', { sku: k, plats: 'sent' }); nar?.(k); } }); } catch { /* ok */ }
+  np.getProducts({ productIdentifiers: Object.keys(PRODUKTER).map(k => PFX + k), productType: 'inapp', vantaTills: true })
     .then((r) => { for(const pr of r?.products || []){ const k = String(pr.identifier || pr.productIdentifier || '').slice(PFX.length);
       if(PRODUKTER[k] && pr.priceString){ priser[k] = String(pr.priceString).replace(/[\u00a0\u202f\u2009]/g, ' '); } } nar?.(null); })
     .catch(() => {});

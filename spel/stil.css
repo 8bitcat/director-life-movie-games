@@ -60,3 +60,4 @@ input[type=text] { font: inherit; width: 100%; min-height: 46px; border: 2px sol
 .vara .liten { font-size: 13px; line-height: 1.12; } .vara { margin-bottom: 4px; }
 .mitten { display: flex; justify-content: center; }
 .bit[data-l] { padding-bottom: 6px; }
+.ruta h2 { min-width: 0; overflow-wrap: anywhere; } .bit > span { overflow-wrap: anywhere; }
