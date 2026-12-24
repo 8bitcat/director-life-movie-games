@@ -1,2 +1,2 @@
 Pixelify Sans, Copyright 2021 The Pixelify Sans Project Authors (https://github.com/eifetx/Pixelify-Sans), SIL Open Font License 1.1 (https://openfontlicense.org).
-Ändrad 2026-12-24: siffran 7 är omritad så att den inte liknar en etta.
+Ändrad 2026-12-24: siffran 7 är omritad så att den inte liknar en etta, och 5, 2, B och Z så att de inte liknar S, 8 och G.

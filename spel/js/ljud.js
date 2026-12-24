@@ -1,64 +1,39 @@
-// Ljud och musik: filerna som står i audio/manifest.json spelas med WebAudio. Bara godkända ljud får ligga där;
-// AI-ljuden väntar i ljud-vantar/.
-// Saknas en fil spelas ett litet syntljud i stället, så spelet låter alltid något.
-// Capacitors filserver svarar på ljudfiler utan HTTP-status (status 0), så r.ok räcker inte som kontroll (APPLE-FEL.md).
-const K = 'directorlife.ljud';
-const INST = (() => { try { return { musik: true, effekter: true, ...JSON.parse(localStorage.getItem(K) || '{}') }; } catch { return { musik: true, effekter: true }; } })();
-const sparaInst = () => { try { localStorage.setItem(K, JSON.stringify(INST)); } catch { /* ok */ } };
-let AC = null, MAN = null, musikGain = null, effektGain = null, spelar = null, onskad = null;
-const BUF = new Map(), LADDAR = new Map();
-
-async function hamta(url){
-  const r = await fetch(url);
-  if(!r.ok && r.status !== 0) throw new Error('ljud ' + r.status);
-  const ab = await r.arrayBuffer(); if(!ab.byteLength) throw new Error('tom ljudfil');
-  return await new Promise((ok, fel) => AC.decodeAudioData(ab, ok, fel));
+// Spelar upp effekterna och musiken från toner.js. Ljud på fil används bara om audio/manifest.json nämner dem, och där får
+// bara ljud ligga som Carl har lyssnat på och godkänt. AI-ljuden väntar i ljud-vantar/, utanför appen.
+import { effekt, tema, EFFEKTER } from './toner.js';
+const NYCKEL = 'directorlife.ljud', VOLYM = { musik: 0.42, effekter: 0.8 }, val = { musik: true, effekter: true };
+try { Object.assign(val, JSON.parse(localStorage.getItem(NYCKEL) || '{}')); } catch { /* trasig inställning: allt på */ }
+let ac = null, filer = {}, nu = null, vill = null, lista = Promise.resolve(); const kanal = {}, klara = new Map(), pagar = new Map(), senast = {};
+// Capacitors filserver svarar utan status (0) på ljudfiler, så ok räcker inte som kontroll (APPLE-FEL.md)
+const las = async (url, som) => { const r = await fetch(url); if (!r.ok && r.status !== 0) throw new Error(url + ' ' + r.status); return r[som](); };
+const avkoda = async (fil) => { const ab = await las('audio/' + fil, 'arrayBuffer'); return new Promise((ok, fel) => ac.decodeAudioData(ab, ok, fel)); };
+// ett ljud i taget ritas, så att starten inte belastar telefonen
+function hamta(typ, namn) {
+  const k = typ + namn; if (klara.has(k)) return klara.get(k); if (pagar.has(k)) return null;
+  const gor = () => (filer[typ]?.[namn] ? avkoda(filer[typ][namn]).catch(() => null) : Promise.resolve(null)).then((b) => b || (typ === 'music' ? tema : effekt)(namn, ac.sampleRate)).catch(() => null).then((b) => { klara.set(k, b); pagar.delete(k); if (typ === 'music') { for (const q of klara.keys()) if (q.startsWith('music') && q !== k && q !== 'musicstudio') klara.delete(q); if (vill === namn) musik(namn, true); } });
+  pagar.set(k, true); lista = lista.then(gor); return null;
 }
-function buffert(typ, namn){
-  const k = typ + '/' + namn; if(BUF.has(k)) return BUF.get(k);
-  if(!LADDAR.has(k) && MAN && MAN[typ]?.[namn]){
-    LADDAR.set(k, hamta('audio/' + MAN[typ][namn]).then(b => { BUF.set(k, b); if(typ === 'music' && onskad === namn) musik(namn, true); }).catch(() => BUF.set(k, null)));
-  }
-  return null;
+export function ljudStart() {
+  if (ac) { if (ac.state !== 'running') ac.resume().catch(() => {}); return; } if (ac === false) return;
+  try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch { ac = false; return; }
+  for (const t in VOLYM) { kanal[t] = ac.createGain(); kanal[t].gain.value = val[t] ? VOLYM[t] : 0; kanal[t].connect(ac.destination); }
+  las('audio/manifest.json', 'json').then((m) => { filer = m || {}; }).catch(() => {}).then(() => { for (const n of EFFEKTER.slice(0, 6)) hamta('sfx', n); if (vill) musik(vill, true); for (const n of EFFEKTER.slice(6)) hamta('sfx', n); });
 }
-export function ljudStart(){
-  if(AC) { if(AC.state === 'suspended') AC.resume().catch(() => {}); return; }
-  try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch { AC = false; return; }
-  musikGain = AC.createGain(); musikGain.gain.value = INST.musik ? 0.42 : 0; musikGain.connect(AC.destination);
-  effektGain = AC.createGain(); effektGain.gain.value = INST.effekter ? 0.8 : 0; effektGain.connect(AC.destination);
-  fetch('audio/manifest.json').then(r => (r.ok || r.status === 0) ? r.json() : null).then(m => { MAN = m || {};
-    for(const n of Object.keys(MAN.sfx || {})) buffert('sfx', n); if(onskad) musik(onskad, true); }).catch(() => { MAN = {}; });
+export function ljud(namn) {
+  if (!ac || !val.effekter) return; const t = ac.currentTime; if (t - (senast[namn] ?? -1) < 0.04) return; const b = hamta('sfx', namn); if (!b) return; senast[namn] = t;
+  const s = ac.createBufferSource(); s.buffer = b; s.playbackRate.value = 0.96 + Math.random() * 0.08; s.connect(kanal.effekter); s.start();
 }
-const SYNT = { klapp: [1400, 300, 0.07, 'square'], kamera: [140, 150, 0.5, 'triangle'], jubel: [784, 1568, 0.45, 'triangle'], biljett: [1400, 700, 0.06, 'square'], skall: [420, 240, 0.12, 'sawtooth'], mynt: [1200, 1800, 0.08, 'square'],
-  stjarna: [1046, 1568, 0.22, 'triangle'], kop: [880, 1320, 0.12, 'triangle'], klick: [600, 600, 0.03, 'square'], oj: [400, 200, 0.2, 'sine'], bygg: [220, 160, 0.08, 'square'], fanfar: [660, 1320, 0.5, 'triangle'], gava: [660, 1320, 0.25, 'triangle'],
-  oppna: [500, 760, 0.08, 'sine'], stang: [700, 440, 0.07, 'sine'], stoft: [1760, 2640, 0.25, 'sine'], hopp: [300, 700, 0.18, 'square'], ridaa: [160, 90, 0.5, 'sawtooth'], perfekt: [1318, 1976, 0.18, 'triangle'], motor: [90, 120, 0.4, 'sawtooth'] };
-let sistLjud = {};
-export function ljud(namn){
-  if(!AC || !INST.effekter) return;
-  const nu = AC.currentTime; if(sistLjud[namn] && nu - sistLjud[namn] < 0.04) return; sistLjud[namn] = nu;
-  const b = buffert('sfx', namn);
-  if(b){ const s = AC.createBufferSource(); s.buffer = b; s.playbackRate.value = 0.94 + Math.random() * 0.12; s.connect(effektGain); s.start(); return; }
-  const S = SYNT[namn]; if(!S) return;
-  const o = AC.createOscillator(), g = AC.createGain(); o.connect(g); g.connect(effektGain);
-  o.type = S[3]; o.frequency.setValueAtTime(S[0], nu); o.frequency.exponentialRampToValueAtTime(S[1], nu + S[2]);
-  g.gain.setValueAtTime(0.06, nu); g.gain.exponentialRampToValueAtTime(0.001, nu + S[2]); o.start(nu); o.stop(nu + S[2] + 0.02);
+// ritar en slinga i förväg, så att den är klar när premiären börjar
+export const forbered = (namn) => { if (ac && val.musik) hamta('music', namn); };
+// byter slinga med en mjuk övergång
+export function musik(namn, om = false) {
+  if (vill === namn && !om && nu) return; vill = namn; if (!ac || !val.musik) return; const b = hamta('music', namn); if (!b || nu?.namn === namn) return;
+  const t = ac.currentTime, s = ac.createBufferSource(), g = ac.createGain(); if (nu) { const f = nu; f.g.gain.cancelScheduledValues(t); f.g.gain.setValueAtTime(f.g.gain.value, t); f.g.gain.linearRampToValueAtTime(0, t + 0.8); f.s.stop(t + 0.9); }
+  s.buffer = b; s.loop = true; s.connect(g); g.connect(kanal.musik); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + 1); s.start(); nu = { namn, s, g };
 }
-// byter musikslinga mjukt (lounge)
-export function musik(namn, tvinga = false){
-  if(onskad === namn && !tvinga && spelar) return; onskad = namn;
-  if(!AC) return; const b = buffert('music', namn); if(!b) return;
-  if(spelar?.namn === namn) return;
-  const nu = AC.currentTime;
-  if(spelar){ const g0 = spelar.g; g0.gain.setValueAtTime(g0.gain.value, nu); g0.gain.linearRampToValueAtTime(0, nu + 0.8); const s0 = spelar.s; setTimeout(() => { try { s0.stop(); } catch { /* ok */ } }, 900); }
-  const s = AC.createBufferSource(), g = AC.createGain(); s.buffer = b; s.loop = true; s.connect(g); g.connect(musikGain);
-  g.gain.setValueAtTime(0, nu); g.gain.linearRampToValueAtTime(1, nu + 1); s.start(); spelar = { namn, s, g };
-}
-export const installning = () => INST;
-export const harMusik = () => !!Object.keys(MAN?.music || {}).length;   // utan musik visas ingen musikknapp
-export function satt(typ, pa){
-  INST[typ] = !!pa; sparaInst();
-  if(typ === 'musik' && musikGain) musikGain.gain.value = pa ? 0.42 : 0;
-  if(typ === 'effekter' && effektGain) effektGain.gain.value = pa ? 0.8 : 0;
-}
+export const installning = () => val;
+export const harMusik = () => true;
+export function satt(typ, pa) { val[typ] = !!pa; try { localStorage.setItem(NYCKEL, JSON.stringify(val)); } catch { /* fullt: gäller bara nu */ } if (kanal[typ]) kanal[typ].gain.value = pa ? VOLYM[typ] : 0; if (typ === 'musik' && pa && vill) musik(vill, true); }
+export const ljudlage = () => ({ ac: ac && ac.state, spelar: nu?.namn, klara: [...klara].filter(([, b]) => b).map(([k]) => k) });
 // tyst när appen ligger i bakgrunden
-document.addEventListener('visibilitychange', () => { if(!AC) return; if(document.hidden) AC.suspend().catch(() => {}); else AC.resume().catch(() => {}); });
+document.addEventListener('visibilitychange', () => { if (ac) (document.hidden ? ac.suspend() : ac.resume()).catch(() => {}); });
