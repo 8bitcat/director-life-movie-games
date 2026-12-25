@@ -1,6 +1,8 @@
 // All övrig grafik i kod: rum, prylar, hunden Klappa, ikoner, affischer och menyernas ramar. 1 bildpunkt = 2×2 skärmpunkter.
 import { ritaKuliss, KW, KH, scen } from './kulisser.js';
 import { REKV } from './rekvisita.js';
+import { temaram, motiv } from './motiv.js';
+import { TEMAN } from './data.js';
 import { MASS, KROM, LOVG, LOVO, LOVR, klot, ring, box, ror as stang, plank, golv, tegel, tyg, draperi, kappa, lov, fonster, blommor, himmel, moln, relief, ljus, mork } from './mal.js';
 const A = window.ARK, C = A.PAL, { Pix, mix, mul, hash } = A;
 const D = 0x3a2a30, TEAL = [0x9ad4cc, 0x5cb0a8, 0x3f8f8a, 0x2c6a68];
@@ -237,12 +239,14 @@ export const slumpLook = (r) => { const v = (...a) => a[r() * a.length | 0]; ret
 export const portratt = (s, genre) => { const k = `port:${s}:${genre || ''}`; if (!minne.has(k)) { const c = document.createElement('canvas'); c.width = 64; c.height = 60; F.rita(c.getContext('2d'), look(s, genre), 'idle', 0, 0, 32, 62); minne.set(k, c); } return minne.get(k); };
 
 // ---------- affischen 60×84 bildpunkter: kulissen, stjärnan i kostym och manusets sak ----------
-export function affisch(genre, manus, stjarna) {
-  const k = `aff:${genre}:${manus}:${stjarna || ''}`; if (minne.has(k)) return minne.get(k);
+export const temabild = (id) => bild('tema:' + id, 18, 18, (P) => { const t = TEMAN[id]; P.rect(1, 1, 16, 16, t.ram[3]); P.rect(2, 2, 14, 14, t.ram[2]); P.rect(2, 2, 14, 1, t.ram[1]); motiv(P, t.motiv, 3, 3, t.ram); }, false);
+export const rambild = (id) => bild('ram:' + id, 30, 42, (P) => { P.rect(0, 0, 30, 42, 0xfff0d0); if (id) temaram(P, TEMAN[id], 30, 42); else { P.ram(0, 0, 30, 42, C.tra[3]); P.ram(1, 1, 28, 40, C.tra[1]); } }, false);
+export function affisch(genre, manus, stjarna, ram = '') {
+  const k = `aff:${genre}:${manus}:${stjarna || ''}:${ram}`; if (minne.has(k)) return minne.get(k);
   const P = Pix(60, 84), S = Pix(KW, KH), f = { komedi: C.gul, aventyr: C.gras, rymd: C.bla, kostym: C.lila, rysare: C.lila, sport: C.rod, deckare: C.skiffer, sjo: C.vatten, western: C.jord, musikal: C.rod, saga: C.gul, hjalte: C.bla }[genre]; scen(S, genre);
   P.rect(0, 0, 60, 84, C.tra[3]); P.rect(1, 1, 58, 82, C.tra[1]); P.rect(2, 2, 56, 80, C.vitt[0]); P.rect(4, 4, 52, 60, f[2]); const x0 = [8, 30, 50, 20, 40][manus]; for (let y = 0; y < 50; y++) for (let x = 0; x < 52; x++) P.px(4 + x, 14 + y, S.get(Math.min(KW - 1, x0 + x), y)); for (let y = 0; y < 10; y++) for (let x = 0; x < 52; x++) P.px(4 + x, 4 + y, S.get(Math.min(KW - 1, x0 + x), 0)); for (let y = 0; y < 14; y++) for (let x = 0; x < 52; x++) if ((14 - y) / 15 > A.bayer(x, y)) P.px(4 + x, 63 - y, f[3] ?? f[2]);
   P.rect(4, 64, 52, 2, C.gul[1]); P.rect(8, 69, 44, 4, C.rod[2]); P.rect(8, 69, 44, 1, C.rod[1]); P.rect(16, 75, 28, 1, C.sten[1]); P.rect(20, 78, 20, 1, C.sten[1]);
-  const c = document.createElement('canvas'); c.width = 120; c.height = 168; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(P.canvas(), 0, 0, 120, 168); g.save(); g.beginPath(); g.rect(8, 8, 104, 120); g.clip(); if (stjarna) F.rita(g, look(stjarna, genre), 'jubel', 0, 0, 78, 126); g.drawImage(rekv(genre, manus), stjarna ? 10 : 24, stjarna ? 74 : 40, stjarna ? 36 : 72, stjarna ? 36 : 72); g.restore(); minne.set(k, c); return c;
+  const c = document.createElement('canvas'); c.width = 120; c.height = 168; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(P.canvas(), 0, 0, 120, 168); g.save(); g.beginPath(); g.rect(8, 8, 104, 120); g.clip(); if (stjarna) F.rita(g, look(stjarna, genre), 'jubel', 0, 0, 78, 126); g.drawImage(rekv(genre, manus), stjarna ? 10 : 24, stjarna ? 74 : 40, stjarna ? 36 : 72, stjarna ? 36 : 72); g.restore(); if (ram) { const R = Pix(60, 84); temaram(R, TEMAN[ram]); g.drawImage(R.canvas(), 0, 0, 120, 168); } minne.set(k, c); return c;
 }
 
 // ---------- menyernas ramar som bild-URL:er (9-delas med border-image, 1 bildpunkt = 2 px) ----------

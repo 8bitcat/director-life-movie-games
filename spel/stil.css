@@ -77,3 +77,6 @@ input[type=text] { font: inherit; width: 100%; min-height: 46px; border: 2px sol
 .nat.lig .bit { font-size: 12.5px; letter-spacing: -.6px; } .recension { border-left: 4px solid #a8784c; padding: 2px 0 2px 8px; font-size: 15px; line-height: 1.15; } .recension b { display: block; font-size: 13px; color: #7a5a48; font-weight: 500; }
 
 .nat .bit .pris { margin: 3px 0; } .fot .stjs + .pris { margin-left: 6px; }
+.bland { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; margin-bottom: 2px; } .bl { min-width: 0; height: 48px; padding: 0; border: 2px solid #3a2a30; background: #f0d8a8; display: flex; align-items: center; justify-content: center; overflow: hidden; } .bl.tomb { border: 2px dashed #b89868; background: #fff0d0; } .bl.tomb canvas { opacity: .28; } .blr { display: flex; align-items: center; gap: 6px; margin: 2px 0 6px; }
+.kort.tema { display: block; } .kort.tema .tx { flex: 1; min-width: 0; } .trad { margin: 3px 0; font-size: 15px; line-height: 1.1; min-height: 46px; }
+.rut3 .bit > span { overflow-wrap: normal; hyphens: manual; max-width: 100%; }

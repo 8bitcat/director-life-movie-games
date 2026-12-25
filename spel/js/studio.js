@@ -1,7 +1,7 @@
 // Studion som modell: inga bilder, inget ljud, inget DOM. Går att köra i Node.
 // Tiden tas från Date.now() och slumpen från Math.random(), så att balansagenten kan byta ut dem.
 import * as B from './balans.js';
-import { GENRER, GENREORDNING, SKADIS, SKADISORDNING } from './data.js';
+import { GENRER, GENREORDNING, SKADIS, SKADISORDNING, TEMAN, TEMAAR } from './data.js';
 
 const NYCKEL = 'directorlife.spel', DAG = 864e5;
 export let S = null;
@@ -26,7 +26,7 @@ export const SPARMAX = Object.fromEntries(B.SPAR.map((k) => [k, BOK.filter((p) =
 export function nySparfil() {
   return { v: 1, start: Date.now(), mynt: 0, stoft: B.STOFT.start, kopta: {}, antal: 0, takt: B.TAKT0, hallar: [null], filmNr: 0, filmer: {}, affischer: {}, affStj: {}, sist: null, spelade: {}, skadisFilmer: {}, drom: {},
     premiar: [], stil: {}, valdStil: {}, agt: {}, tx: [], gratisHopp: true, borta: Date.now(), pass: 0, dag: { nr: 0, spelade: 0, kort: 0 }, gavaDag: 0, best: null, stunt: { dag: 0, n: 0 }, gala: { nasta: 0, film: null, vunna: 0 }, festival: { nasta: 0, filmer: [], n: 0 },
-    erbj: { visat: {}, passet: 0 }, sett: {}, guide: 0, guideKlar: false, basta: 0, tagningar: 0, grona: 0, vangast: null, namn: '' };
+    tema: null, ramar: {}, valdRam: '', bland: {}, erbj: { visat: {}, passet: 0 }, sett: {}, guide: 0, guideKlar: false, basta: 0, tagningar: 0, grona: 0, vangast: null, namn: '' };
 }
 export function ladda(lagring = globalThis.localStorage) { let d = null; try { d = JSON.parse(lagring?.getItem(NYCKEL) || 'null'); } catch { d = null; } S = Object.assign(nySparfil(), d && d.v === 1 ? d : {}); raknaTakt(); return !!d; }
 export function spara(lagring = globalThis.localStorage) { try { lagring?.setItem(NYCKEL, JSON.stringify(S)); } catch { /* fullt */ } }
@@ -47,7 +47,7 @@ const geStoft = (n, kalla) => { if (n) { S.stoft += n; sag('stoft', { n, kalla }
 
 // ---------- köp ur boken: alla sidor i den nivå man står på är öppna ----------
 export const sidan = () => BOK.filter((p) => p.niva === niva() && (p.typ !== 'spar' || p.n === 1 || har(`spar:${p.vad}:${p.n - 1}`) || !har(p.id)));
-export const attKopa = () => BOK.filter((p) => p.niva === niva() && !har(p.id) && (p.typ !== 'spar' || p.n === 1 || har(`spar:${p.vad}:${p.n - 1}`)));
+export const attKopa = () => BOK.filter((p) => p.niva <= niva() && !har(p.id) && (p.typ !== 'spar' || p.n === 1 || har(`spar:${p.vad}:${p.n - 1}`)));
 export function kopBok(id) {
   const p = attKopa().find((x) => x.id === id); if (!p) return { ok: false, fel: 'last' }; if (S.mynt < p.pris) return { ok: false, fel: 'mynt', saknas: p.pris - S.mynt };
   const n0 = niva(), oppnaFore = Object.keys(B.FUNKTIONER).filter(oppen); S.mynt -= p.pris; S.kopta[p.id] = 1; S.antal++; S.takt *= p.lyft; if (p.typ === 'hall') S.hallar.push(null);
@@ -90,15 +90,20 @@ export function hoppa(i) {
   const f = S.hallar[i]; if (!f || arKlar(i)) return { ok: false }; const p = hoppKostar(i); if (p === null) return { ok: false, fel: 'kort' }; if (S.stoft < p) return { ok: false, fel: 'stoft', saknas: p - S.stoft };
   if (p === 0 && f.langd !== 'kort') S.gratisHopp = false; S.stoft -= p; f.klar = Date.now(); sag('hopp', { i, p }); return { ok: true, p };
 }
-export function filmPengar(f) { const l = B.LANGDER.find((x) => x.id === f.langd); return minutPengar(l.ut * B.stjarnFaktor(betyg(f)) * (f.trailer ? B.TRAILER : 1) * (f.uppf ? B.UPPFOLJARE : 1) * (f.gast ? B.GAST.faktor : 1) * (f.van ? B.VANGAST : 1)); }
+export function filmPengar(f) { const l = B.LANGDER.find((x) => x.id === f.langd); return minutPengar(l.ut * B.stjarnFaktor(betyg(f)) * (f.trailer ? (f.trailer === 2 ? B.TRAILER.ratt : B.TRAILER.annan) : 1) * (f.uppf ? B.UPPFOLJARE : 1) * (f.gast ? B.GAST.faktor : 1) * (f.van ? B.VANGAST : 1)); }
+// den ena trailerscenen har saken ur filmens manus, den andra en främmande sak
+export const rattScen = (f) => (frö(f.nr * 37 + 5) < 0.5 ? 0 : 1);
 export function premiar(i, trailer = null) {
-  if (!arKlar(i)) return null; const f = S.hallar[i]; if (oppen('trailer') && trailer != null) f.trailer = trailer + 1;
+  if (!arKlar(i)) return null; const f = S.hallar[i]; if (oppen('trailer') && trailer != null) f.trailer = trailer === rattScen(f) ? 2 : 1;
   const b = betyg(f), id = manusId(f.genre, f.manus), r = { f, b, passar: passar(f.genre, f.kuliss, f.stjarna), stoft: 0 }; S.hallar[i] = null; r.mynt = ge(filmPengar(f), 'film');
   S.filmer[f.genre] = (S.filmer[f.genre] || 0) + 1; S.basta = Math.max(S.basta, b); S.skadisFilmer[f.stjarna] = (S.skadisFilmer[f.stjarna] || 0) + 1;
-  const bl = f.genre + '/' + f.kuliss + '/' + f.stjarna; r.nyBlandning = !S.spelade[bl]; S.spelade[bl] = 1;
+  const bl = f.genre + '/' + f.kuliss + '/' + f.stjarna; r.nyBlandning = !S.spelade[bl]; r.nyKuliss = !blandningar(f.genre).includes(f.kuliss); S.spelade[bl] = 1;
   if (b >= 3 && !S.affischer[id]) { r.affisch = id; r.stoft += geStoft(B.STOFT.affisch, 'affisch'); } if (b >= 3 && b >= (S.affischer[id] || 0)) { S.affischer[id] = b; S.affStj[id] = f.stjarna; } S.sist = { genre: f.genre, kuliss: f.kuliss, stjarna: f.stjarna, manus: f.manus, b };
   if (oppen('drom') && SKADIS[f.stjarna].drom === f.genre && !S.drom[f.stjarna]) { S.drom[f.stjarna] = 1; r.drom = true; r.stoft += geStoft(B.STOFT.drom, 'drom'); }
   const q = bestallning(); if (q && !q.klar && q.genre === f.genre && q.kuliss === f.kuliss && (!q.stjarna || q.stjarna === f.stjarna)) { q.klar = 1; r.best = { mynt: ge(minutPengar(B.BESTALLNING_MIN), 'bestallning') }; r.stoft += geStoft(B.STOFT.bestallning, 'bestallning'); }
+  const v = tema(), o = v?.best.find((x) => !x.klar && x.genre === f.genre && x.kuliss === f.kuliss);
+  if (o) { o.klar = 1; r.tema = { mynt: ge(minutPengar(B.TEMA_MIN), 'tema') }; r.stoft += geStoft(B.STOFT.tema, 'tema'); if (v.best.every((x) => x.klar)) { r.tema.ram = v.id; r.tema.nyRam = !S.ramar[v.id]; S.ramar[v.id] = (S.ramar[v.id] || 0) + 1; if (r.tema.nyRam) S.valdRam = v.id; r.stoft += geStoft(B.STOFT.temaklar, 'tema'); } }
+  if (oppen('blandning')) { const n = blandningar(f.genre).length; for (const g of [4, 8, 12]) if (n >= g && (S.bland[f.genre] || 0) < g) { S.bland[f.genre] = g; r.bland = { antal: n, n: g, mynt: (r.bland?.mynt || 0) + ge(minutPengar(B.BLANDNING_MIN), 'blandning') }; r.stoft += geStoft(B.STOFT.blandning[g], 'blandning'); } }
   if (oppen('gala') && (!S.gala.film || b > S.gala.film.b)) S.gala.film = { b, genre: f.genre, manus: f.manus, stjarna: f.stjarna };
   if (oppen('festival')) { S.festival.filmer.push({ b, genre: f.genre, manus: f.manus }); S.festival.filmer.sort((x, y) => y.b - x.b); const sedda = new Set(); S.festival.filmer = S.festival.filmer.filter((x) => !sedda.has(x.genre) && sedda.add(x.genre)).slice(0, 3); }
   sag('premiar', r); return r;
@@ -109,6 +114,17 @@ const frö = (n) => { let t = Math.imul(n ^ 0x9e3779b9, 1597334677); t ^= t >>> 
 export function bestallning() {
   if (!oppen('bestallning')) return null; const d = dagNr(); if (S.best?.dag === d) return S.best;
   const g = genrer(), a = g[Math.floor(frö(d) * g.length)], k = g[Math.floor(frö(d + 7777) * g.length)]; S.best = { dag: d, genre: a, kuliss: k, klar: 0 }; return S.best;
+}
+// blandningsboken: vilka kulisser en genre har spelats in i
+export const blandningar = (g) => GENREORDNING.filter((k) => Object.keys(S.spelade).some((x) => x.startsWith(g + '/' + k + '/')));
+// Veckans filmtema: måndag till söndag, samma tema samma vecka nästa år. Genrer som inte är öppna byts mot öppna när veckan börjar.
+export const veckoNr = (d = dagNr()) => Math.floor((d + 3) / 7);
+export const temaId = (v = veckoNr()) => { const m = new Date((v * 7 - 3) * DAG), a = Date.UTC(m.getUTCFullYear(), 0, 1); return TEMAAR[Math.min(51, Math.floor((m - a) / DAG / 7))]; };
+export const temaDagarKvar = () => (veckoNr() + 1) * 7 - 3 - dagNr();
+export function tema() {
+  if (!oppen('tema')) return null; const v = veckoNr(); if (S.tema?.v === v) return S.tema; const id = temaId(v), g = genrer(), best = [];
+  TEMAN[id].best.forEach(([a, b], i) => { let n = 0; const byt = (x, q) => (g.includes(x) ? x : g[Math.floor(frö(v * 31 + i * 7 + q + n * 101) * g.length)]); let ge2 = byt(a, 1), ku = byt(b, 2); while (best.some((x) => x.genre === ge2 && x.kuliss === ku) && n++ < 40) { ge2 = byt('', 1); ku = byt('', 2); } best.push({ genre: ge2, kuliss: ku, klar: 0 }); });
+  S.tema = { v, id, best }; return S.tema;
 }
 export const gavaKlar = () => S.gavaDag !== dagNr();
 export function taGava() { if (!gavaKlar()) return null; S.gavaDag = dagNr(); const k = S.dag.kort % 7; S.dag.kort++; const r = { kort: k, mynt: ge(minutPengar(B.GAVA_MIN[k]), 'gava'), stoft: geStoft(B.STOFT.gava[k], 'gava') }; sag('gava', r); return r; }

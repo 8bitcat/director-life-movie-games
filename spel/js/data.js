@@ -57,3 +57,25 @@ export const NIVANAMN = [['Borrowed barn', 'Lånade ladan'], ['Barn studio', 'La
 export const STILNAMN = { neon: ['Neon', 'Neon'], guld: ['Gold', 'Guld'], vinter: ['Winter', 'Vinter'], retro: ['Silent era', 'Stumfilm'], sommar: ['Summer', 'Sommar'], natt: ['Midnight', 'Midnatt'], drom: ['Dream', 'Dröm'], galax: ['Galaxy', 'Galax'], monster: ['Monster', 'Monster'] };
 // rubrikerna på App Store-bilderna (K27, tools/storebilder.cjs)
 export const BUTIKSRUBRIKER = [['Call the takes yourself!', 'Ropa tagning själv!'], ['Premiere your own movies', 'Ha premiär på dina egna filmer'], ['Mix genres, scripts and stars', 'Blanda genrer, manus och stjärnor'], ['Collect all 60 posters', 'Samla alla 60 affischer'], ['Grow a barn into a film city', 'Gör ladan till en filmstad']];
+// Veckans filmtema: tre beställningar [genre, kuliss] och en affischram. ram = fyra toner, motiv = figuren i hörnen (G.temaram).
+export const TEMAN = {
+  nyar:   { namn: ['Sparkle Week', 'Glitterveckan'], best: [['kostym', 'kostym'], ['musikal', 'musikal'], ['komedi', 'kostym']], ram: [0xfff0a0, 0xf6d050, 0x7a4ca8, 0x3a3568], motiv: 'stjarna' },
+  vinter: { namn: ['Snow Week', 'Snöveckan'], best: [['aventyr', 'saga'], ['sport', 'sport'], ['saga', 'saga']], ram: [0xffffff, 0xcfe8f6, 0x5c92bc, 0x3a5c80], motiv: 'flinga' },
+  hjarta: { namn: ['Sweetheart Week', 'Hjärtveckan'], best: [['kostym', 'kostym'], ['musikal', 'komedi'], ['saga', 'kostym']], ram: [0xffd6e4, 0xf592b8, 0xc84870, 0x7c2848], motiv: 'hjarta' },
+  skratt: { namn: ['Giggle Week', 'Fnissveckan'], best: [['komedi', 'komedi'], ['komedi', 'rysare'], ['musikal', 'komedi']], ram: [0xffe49a, 0xf6a04a, 0xc05c34, 0x7a3424], motiv: 'skratt' },
+  sang:   { namn: ['Song Week', 'Sångveckan'], best: [['musikal', 'musikal'], ['musikal', 'western'], ['saga', 'musikal']], ram: [0xe8d0f4, 0xb07ad8, 0x7c4caa, 0x4a2c70], motiv: 'not' },
+  djungel:{ namn: ['Jungle Week', 'Djungelveckan'], best: [['aventyr', 'aventyr'], ['deckare', 'aventyr'], ['komedi', 'aventyr']], ram: [0xc8e88a, 0x86c04a, 0x3f7a3a, 0x28502c], motiv: 'blad' },
+  rymd:   { namn: ['Moon Week', 'Månveckan'], best: [['rymd', 'rymd'], ['western', 'rymd'], ['musikal', 'rymd']], ram: [0xb8c8f0, 0x6e80cc, 0x343e7c, 0x1e2450], motiv: 'mane' },
+  western:{ namn: ['Cactus Week', 'Kaktusveckan'], best: [['western', 'western'], ['aventyr', 'western'], ['kostym', 'western']], ram: [0xf4d8a0, 0xd8a058, 0x9a5c34, 0x5e3620], motiv: 'kaktus' },
+  sommar: { namn: ['Summer Cinema', 'Sommarbio'], best: [['sjo', 'sjo'], ['komedi', 'sjo'], ['sport', 'aventyr']], ram: [0xfff4b0, 0xffd048, 0x3eb0c8, 0x24788c], motiv: 'sol' },
+  hav:    { namn: ['Seven Seas Week', 'Sju hav-veckan'], best: [['sjo', 'sjo'], ['rysare', 'sjo'], ['musikal', 'sjo']], ram: [0xbce8f4, 0x58b4dc, 0x28709c, 0x184868], motiv: 'ankare' },
+  sport:  { namn: ['Sports Week', 'Sportveckan'], best: [['sport', 'sport'], ['hjalte', 'sport'], ['komedi', 'sport']], ram: [0xffc8a8, 0xe8604c, 0xa83830, 0x642024], motiv: 'boll' },
+  hjalte: { namn: ['Hero Week', 'Hjälteveckan'], best: [['hjalte', 'hjalte'], ['hjalte', 'komedi'], ['rymd', 'hjalte']], ram: [0xffe070, 0xe84c4c, 0x3d6cb8, 0x233f74], motiv: 'blixt' },
+  deckare:{ namn: ['Mystery Week', 'Mysterieveckan'], best: [['deckare', 'deckare'], ['deckare', 'kostym'], ['sjo', 'deckare']], ram: [0xd0dce4, 0x7a98ac, 0x40586c, 0x263644], motiv: 'lupp' },
+  rysare: { namn: ['Halloween Week', 'Halloweenveckan'], best: [['rysare', 'rysare'], ['komedi', 'rysare'], ['saga', 'rysare']], ram: [0xffc070, 0xf08030, 0x52307c, 0x2a1840], motiv: 'pumpa' },
+  saga:   { namn: ['Fairy Tale Week', 'Sagoveckan'], best: [['saga', 'saga'], ['deckare', 'saga'], ['aventyr', 'saga']], ram: [0xfff0b0, 0xf0c848, 0x4c8a68, 0x2c5444], motiv: 'krona' },
+  jul:    { namn: ['Lantern Week', 'Lyktveckan'], best: [['saga', 'kostym'], ['komedi', 'saga'], ['kostym', 'musikal']], ram: [0xffe49a, 0xd84840, 0x2f7a4a, 0x1c4c34], motiv: 'gran' },
+};
+// årets 52 veckor: högtiderna ligger där de hör hemma, resten blandas
+export const TEMAAR = ['nyar', 'vinter', 'deckare', 'skratt', 'vinter', 'hjarta', 'hjarta', 'rymd', 'sang', 'sport', 'western', 'saga', 'djungel', 'skratt', 'hjalte', 'sang', 'deckare', 'djungel', 'hav', 'rymd', 'sport', 'western', 'hav', 'sommar', 'djungel', 'sommar',
+  'hav', 'sommar', 'western', 'sommar', 'sport', 'rymd', 'hjalte', 'skratt', 'sang', 'saga', 'deckare', 'hjalte', 'djungel', 'rymd', 'rysare', 'deckare', 'rysare', 'rysare', 'saga', 'skratt', 'sang', 'hjalte', 'jul', 'vinter', 'jul', 'jul'];

@@ -8,7 +8,7 @@ export const nivaAv = (n) => Math.min(NIVAER, 1 + Math.floor(n / PER_NIVA));
 export const FASTA = {
   3: 'genre:aventyr', 18: 'genre:rymd', 30: 'genre:kostym', 45: 'genre:rysare', 59: 'genre:sport', 71: 'genre:deckare',
   90: 'genre:sjo', 109: 'genre:western', 128: 'genre:musikal', 149: 'genre:saga', 175: 'genre:hjalte',
-  26: 'hall:2', 82: 'hall:3', 145: 'hall:4', 65: 'team:2', 122: 'team:3',
+  26: 'hall:2', 82: 'hall:3', 145: 'hall:4', 34: 'team:2', 87: 'team:3',
   21: 'pryl:rals', 35: 'pryl:vind', 50: 'pryl:rok', 62: 'pryl:stunt', 74: 'pryl:regn', 94: 'pryl:tank', 105: 'pryl:kran', 112: 'pryl:gata',
   131: 'pryl:orkester', 152: 'pryl:drake', 179: 'pryl:gronduk', 195: 'pryl:fontan',
 };
@@ -36,7 +36,8 @@ export const TAGNINGAR = 3;
 export const BETYG = { bas: 1, kulissRatt: 1, kulissNara: 0.5, stjarnaRatt: 1, stjarnaNara: 0.5, tagning: 0.5, pryl: 0.5 };   // summan är högst fem stjärnor
 export const stjarnFaktor = (b) => 0.55 + 0.15 * b;
 export const GRON = { start: 0.34, minst: 0.2 };   // det gröna fältets bredd vid tagning (andel av mätaren) första gången och som minst
-export const TRAILER = 1.1, UPPFOLJARE = 1.25, GAST = { pris: 12, faktor: 1.5 }, VANGAST = 1.15;
+export const TRAILER = { ratt: 1.15, annan: 1.05 };   // en av de två scenerna har saken ur manuset och passar bäst
+export const UPPFOLJARE = 1.25, GAST = { pris: 12, faktor: 1.5 }, VANGAST = 1.15;
 
 // Biobesökare vill ha fika: en pratbubbla var åttonde sekund som ger några sekunders inkomst vid tryck
 export const FIKA = { var: 8, sek: 1.2 };
@@ -45,9 +46,9 @@ export const FIKA = { var: 8, sek: 1.2 };
 export const BORTA = { andel: 0.045, maxSek: 12000 };   // högst nio minuters inkomst per frånvaro
 
 // ---------- stjärnstoft ----------
-export const STOFT = { start: 6, affisch: 2, bestallning: 5, drom: 2, niva: 8, galaStjarna: 4, festival: 15, gava: [2, 0, 3, 0, 4, 0, 8] };
+export const STOFT = { start: 6, affisch: 2, bestallning: 5, drom: 2, niva: 8, galaStjarna: 4, festival: 15, tema: 0, temaklar: 2, blandning: { 4: 0, 8: 0, 12: 2 }, gava: [2, 0, 3, 0, 4, 0, 8] };
 export const GAVA_MIN = [2, 2, 2, 2, 3, 3, 4];           // dagens gåva: minuters inkomst per kort
-export const BESTALLNING_MIN = 4, STUNT_MIN = [1, 2, 3], STUNT_PER_DAG = 2, GALA_MIN = 6, FESTIVAL_MIN = 12, NIVA_MIN = 2;
+export const BESTALLNING_MIN = 4, STUNT_MIN = [1, 2, 3], STUNT_PER_DAG = 2, GALA_MIN = 6, FESTIVAL_MIN = 12, TEMA_MIN = 2, BLANDNING_MIN = 2, NIVA_MIN = 2;
 export const STILAR = { neon: 30, guld: 45, vinter: 45, retro: 60, sommar: 60, natt: 80, drom: 90, galax: 120 };   // bara utseende
 export function hoppPris(sek) {
   const T = LANGDER.filter((l) => l.hopp).map((l) => [l.sek, l.hopp]); if (sek <= 60) return 0;
@@ -57,7 +58,7 @@ export function hoppPris(sek) {
 }
 
 // ---------- det som öppnas längs vägen (efter så många köp i studioboken) ----------
-export const FUNKTIONER = { bestallning: 7, affischer: 7, trailer: 26, drom: 36, gala: 54, stunt: 64, gast: 80, uppfoljare: 98, festival: 117 };
+export const FUNKTIONER = { bestallning: 7, affischer: 7, trailer: 26, drom: 36, tema: 44, gala: 54, stunt: 64, gast: 80, blandning: 88, uppfoljare: 98, festival: 117 };
 
 // ---------- köpen ----------
 export const KOP = {

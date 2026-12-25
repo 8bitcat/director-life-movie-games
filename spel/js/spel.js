@@ -60,7 +60,7 @@ Object.assign(App, {
 let nyaF = [];
 M.lyssna((n, d) => {
   if (n === 'niva') { V.nyNiva(d.niva - 1, d.niva); holdM += d.mynt; holdS += d.stoft; P.h('niva', { niva: d.niva }); setTimeout(() => stangAlla(), 350); iKo(() => S.nyNiva(d)); }
-  if (n === 'funktion') { if (!nyaF.length) iKo(() => { const l = nyaF; nyaF = []; S.nyFunktion(l); }); nyaF.push(d); }
+  if (n === 'funktion') { M.S.sett['n_' + d] = 1; if (!nyaF.length) iKo(() => { const l = nyaF; nyaF = []; S.nyFunktion(l); }); nyaF.push(d); }
   if (n === 'klar') iKo(() => { konfetti(90); lapp(L(['The whole film city is built!', 'Hela filmstaden är byggd!']), 'hall', true); });
 });
 sattHinder(() => Guide.kor());
@@ -96,7 +96,7 @@ function hud() {
   const a = tal(visM + 0.01), s = tal(Math.max(0, M.S.stoft - holdS)), q = $('#hmynt span'), w = $('#hstoft span'); if (q.textContent !== a) q.textContent = a; if (w.textContent !== s) w.textContent = s;
   const g = M.mal(), sg = g.typ + g.nu + g.niva; if (sg !== sigMal) { sigMal = sg; malB.replaceChildren(...App.malrad().childNodes); }
   const best = M.bestallning(), prick = (f, v) => $(`#nav [data-flik=${f}]`).classList.toggle('prick', v), klar = M.S.guideKlar;
-  prick('studio', klar && M.attKopa().some((b) => b.pris <= M.S.mynt)); prick('idag', klar && (M.gavaKlar() || M.galaKlar() || M.festivalKlar() || M.stuntKvar() > 0 || !!(best && !best.klar)));
+  prick('studio', klar && M.attKopa().some((b) => b.pris <= M.S.mynt)); prick('idag', klar && (M.gavaKlar() || M.galaKlar() || M.festivalKlar() || M.stuntKvar() > 0 || !!(best && !best.klar) || (M.oppen('tema') && M.S.sett.temaV !== M.veckoNr())));
   prick('film', klar && (M.S.hallar.some((f, i) => f && (M.arKlar(i) || f.tag.length < 3)) || M.kanStarta() === 'ok')); $('#nav [data-flik=affischer]').classList.toggle('last', !M.oppen('affischer'));
 }
 
@@ -175,5 +175,7 @@ P.startaNotiser({
   },
   serverInfo: () => ({ namn: M.S.namn, stjarnor: M.niva(), svit: M.S.dag.spelade, idag: M.S.idagFilmer?.dag === M.dagNr() ? M.S.idagFilmer.n : 0 }), oppnad: () => App.tillKlar(),
 });
+// den som redan hade spelat förbi en ny sak när den kom får veta det en gång
+const nyss = ['tema', 'blandning'].filter((f) => M.oppen(f) && !M.S.sett['n_' + f]); if (fanns && M.S.guideKlar && nyss.length) setTimeout(() => iKo(() => S.nyFunktion(nyss)), 1500); for (const f of nyss) M.S.sett['n_' + f] = 1;
 P.startaUppdatering(); P.flerSpel(); if (!M.S.guideKlar) Guide.starta();
 requestAnimationFrame(slinga); window.__dl = { M, V, App, S, F, P }; document.body.dataset.klar = '1';
