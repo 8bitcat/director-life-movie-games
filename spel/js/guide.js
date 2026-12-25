@@ -12,11 +12,11 @@ const har = (id) => ruta()?.id === id;
 const STEG = [
   { t: ['Welcome to Tallydale! This old barn is your film studio now. Klappa and I will help you.', 'Välkommen till Tallydale! Den här gamla ladan är din filmstudio nu. Klappa och jag hjälper dig.'], info: 1 },
   { t: ['An empty stage! Tap New film.', 'En tom hall! Tryck på Ny film.'], m: '.hp [data-id=nyfilm]', k: () => har('film') || M.S.hallar[0] },
-  { t: ['Bo Barley loves comedy, and the diner fits it perfectly. Tap Shoot!', 'Bo Barley älskar komedi och kaféet passar perfekt. Tryck på Spela in!'], m: '[data-id=spelain]', k: () => !!M.S.hallar[0] },
+  { t: ['Bo Barley loves comedy, and the diner fits it perfectly. Tap Shoot!', 'Bo Barley älskar komedi och kaféet passar perfekt. Tryck på Spela in!'], m: '[data-id=spelain]', k: () => !!M.S.hallar[0], oppna: () => { if (!ruta()) App.valjFilm(); } },
   { t: ['Tap Action! when the needle is in the green. Three takes!', 'Tryck på Tagning! när visaren är i det gröna. Tre tagningar!'], m: '[data-id=action]', hal: '[data-ruta=tagning]', k: () => (M.S.hallar[0]?.tag.length || 0) >= 3 && !har('tagning'), oppna: () => { if (M.S.hallar[0] && !ruta()) App.tagningar(0); } },
   { t: ['Filming takes a while. The first skip is on me!', 'Inspelningen tar en stund. Jag bjuder på att spola fram!'], m: '.hp [data-id=hopp]', k: () => !M.S.hallar[0] || M.arKlar(0) },
   { t: ['The film is ready. Time for the premiere!', 'Filmen är klar. Dags för premiär!'], m: '.hp [data-id=premiar]', k: () => har('premiar') || !M.S.hallar[0] },
-  { t: ['The audience loved it! Collect the ticket money.', 'Publiken älskade den! Hämta biljettpengarna.'], m: '[data-ruta=premiar] [data-id=hamta]', hal: '[data-ruta=premiar]', k: () => hander.premiarKlar && !har('premiar'), vanta: () => hander.premiarKlar, topp: 1 },
+  { t: ['The audience loved it! Collect the ticket money.', 'Publiken älskade den! Hämta biljettpengarna.'], m: '[data-ruta=premiar] [data-id=hamta]', hal: '[data-ruta=premiar]', k: () => (hander.premiarKlar ? !har('premiar') : !M.S.hallar[0] && !ruta()), vanta: () => hander.premiarKlar, topp: 1 },
   { t: ['Now make the barn better. Open the Studio book.', 'Nu gör vi ladan bättre. Öppna Studioboken.'], m: '#nav [data-flik=studio]', k: () => har('studio') || hander.kopt },
   { t: ['Buy the first upgrade. Everything you buy earns more coins.', 'Köp den första uppgraderingen. Allt du köper ger mer mynt.'], m: '[data-ruta=studio] .kn.gron[data-id^=kop-]', k: () => hander.kopt },
   { t: ['20 purchases take you to the next level, with new genres and stars. Close the book.', '20 köp tar dig till nästa nivå, med nya genrer och stjärnor. Stäng boken.'], m: '[data-ruta=studio] [data-id=stang]', k: () => !har('studio') },
@@ -59,7 +59,8 @@ function tick(nu) {
     lagg(m[0], 0, 0, W, hl.top); lagg(m[1], 0, hl.bottom, W, H - hl.bottom); lagg(m[2], 0, hl.top, hl.left, hl.bottom - hl.top); lagg(m[3], hl.right, hl.top, W - hl.right, hl.bottom - hl.top);
     ram.style.display = ''; Object.assign(ram.style, { left: r.left - 6 + 'px', top: r.top - 6 + 'px', width: r.width + 12 + 'px', height: r.height + 12 + 'px' });
     bub.style.display = ''; const bh = bub.offsetHeight, over = s.topp || hl.top - bh - 16 > 50 && (hl.top > H - hl.bottom || H - hl.bottom < bh + 40);
-    bub.style.top = Math.round(over ? s.topp ? 50 : hl.top - bh - 14 : Math.min(H - bh - 40, hl.bottom + 14)) + 'px'; sedan = nu;
+    const trangt = !over && hl.bottom + 14 + bh > H - 10 && r.top > bh + 70;   // liten skärm: hellre över rutans bild än över knappen
+    bub.style.top = Math.round(trangt ? 50 : over ? s.topp ? 50 : hl.top - bh - 14 : Math.min(H - bh - 40, hl.bottom + 14)) + 'px'; sedan = nu;
   }
   requestAnimationFrame(tick);
 }

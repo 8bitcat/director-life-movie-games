@@ -1,4 +1,6 @@
 {
-  "version": "1.0.0",
-  "title": ""
+  "version": "1.0.1",
+  "title": "Guiden fortsätter där du var om du stänger appen",
+  "zip": "app-paket/studio-1.0.1.zip",
+  "sha256": "04a17948ae5605f6aa3aeb54062cc553a4e416045402de31930b786df77f7643"
 }
