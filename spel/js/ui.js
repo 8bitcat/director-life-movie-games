@@ -17,7 +17,7 @@ export function kn(text, farg, f, o = {}) { const b = e('button', 'kn ' + (farg 
 export const haptik = (s = 'LIGHT') => { try { window.Capacitor?.Plugins?.Haptics?.impact?.({ style: s }); } catch { /* ok */ } };
 
 // ---------- rutorna: en åt gången, resten väntar i kön ----------
-const oppna = [], ko = []; let hinder = () => false; export const sattHinder = (f) => { hinder = f; };
+const oppna = [], ko = []; let hinder = () => false; export const sattHinder = (f) => { hinder = f; }; let vantar = () => false; export const sattVantar = (f) => { vantar = f; };   // vantar: kön står still medan något byggs eller mynten flyger
 export const ruta = () => oppna[oppna.length - 1] || null;
 export function oppnaRuta({ titel, ikonNamn, kropp, fot, mitt = false, stangbar = true, vidStang, id, klass }) {
   const r = { id }, sl = e('div', 'sloja' + (mitt ? ' mitt' : '')), bx = e('div', 'ruta ' + (klass || '')), kr = e('div', 'kropp'); r.sl = sl; r.kropp = kr; r.box = bx; if (id) bx.dataset.ruta = id;
@@ -30,7 +30,7 @@ export function oppnaRuta({ titel, ikonNamn, kropp, fot, mitt = false, stangbar 
 }
 export function stangAlla() { while (oppna.length) oppna[oppna.length - 1].stang(true); }
 export const iKo = (f) => { ko.push(f); setTimeout(tomKo, 250); };
-export function tomKo() { if (!ko.length || oppna.length || hinder()) return; ko.shift()(); }
+export function tomKo() { if (!ko.length || oppna.length || hinder()) return; if (vantar()) return void setTimeout(tomKo, 200); ko.shift()(); }
 export const koLangd = () => ko.length;
 
 // ---------- lappar (en i taget), flygande mynt och konfetti ----------

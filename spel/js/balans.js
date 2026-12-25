@@ -61,6 +61,6 @@ export const FUNKTIONER = { bestallning: 7, affischer: 7, trailer: 26, drom: 36,
 
 // ---------- köpen ----------
 export const KOP = {
-  debut: { stoft: 60, skadis: 'dotty' }, team: { team: 1 }, monster: {}, stoft: { stoft: 150 }, filmstad: { stoft: 500, team: 1 },
+  debut: { stoft: 60, skadis: 'dotty' }, team: { team: 1 }, monster: {}, stoft: { stoft: 150 }, filmstad: { stoft: 500, team: 1, teamErsattning: 200 },   // ersättning: den som redan har Andra teamet får stoft i stället
 };
 export const ERBJUD = { perPass: 1, debutPass: 3, debutStjarnor: 3, filmstadNiva: 4 };

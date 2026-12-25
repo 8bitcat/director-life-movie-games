@@ -61,3 +61,19 @@ input[type=text] { font: inherit; width: 100%; min-height: 46px; border: 2px sol
 .mitten { display: flex; justify-content: center; }
 .bit[data-l] { padding-bottom: 6px; }
 .ruta h2 { min-width: 0; overflow-wrap: anywhere; } .bit > span { overflow-wrap: anywhere; }
+/* ny film: filmen överst och ett val i taget */
+.forhand { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-bottom: 6px; text-align: center; font-size: 17px; line-height: 1.05; } .forhand canvas { border: 4px solid #3a2a30; box-sizing: content-box; }
+.val5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; margin-bottom: 6px; } .val5 .bit { min-width: 0; min-height: 52px; justify-content: center; } .val5 .bit > .v { font-size: 13px; font-weight: 500; line-height: 1.1; max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; letter-spacing: -.5px; font-size: 12px; margin: 0 -3px; } .val5 .bit .m { font-size: 11px; }
+.nat { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-bottom: 6px; } .nat.tre { grid-template-columns: repeat(3, 1fr); } .nat .bit { min-width: 0; }
+.kort.smal { padding: 0 2px; margin-bottom: 4px; } .kort.smal b { font-size: 15px; }
+/* genvägarna, affischernas titlar och butikens rader */
+#gen { position: fixed; right: 4px; top: calc(var(--sat) + 122px); z-index: 4; display: flex; flex-direction: column; gap: 4px; } #gen .hk { width: 58px; min-height: 56px; } #gen .antal { position: absolute; right: -2px; top: -4px; min-width: 20px; height: 20px; background: #e8604c; border: 2px solid #3a2a30; font-style: normal; font-size: 13px; line-height: 15px; font-weight: 700; }
+.afft { font-size: 14px; line-height: 1.05; padding: 0 2px; } .flikrad .kn { flex: none; font-size: 15px; min-width: 0; padding: 0 8px 4px; } .flikrad { margin-top: 6px; }
+.kn.liten2 { font-size: 15px; min-height: 46px; margin-top: 2px; } .filmar { min-height: 46px; display: flex; align-items: center; }
+.fynd { display: block; font-size: 14px !important; color: #2f7a2c; margin-top: 2px; }
+.enrad > span { white-space: nowrap; } .rut2 .bit > .kn, .rut2 .bit > .filmar { margin-top: auto; }
+.nat .bit { font-size: 13px; letter-spacing: -.3px; } .nat .bit > span { overflow-wrap: normal; hyphens: manual; max-width: 100%; }
+.nat.lig .bit { display: grid; grid-template-columns: 34px minmax(0, 1fr); grid-template-rows: 1fr 1fr; text-align: left; align-items: center; column-gap: 1px; row-gap: 0; min-height: 48px; } .nat.lig .bit canvas { grid-row: 1 / 3; margin-left: -4px; } .nat.lig .bit > span:nth-child(2) { align-self: end; } .nat.lig .bit > span:nth-child(3) { align-self: start; }
+.nat.lig .bit { font-size: 12.5px; letter-spacing: -.6px; } .recension { border-left: 4px solid #a8784c; padding: 2px 0 2px 8px; font-size: 15px; line-height: 1.15; } .recension b { display: block; font-size: 13px; color: #7a5a48; font-weight: 500; }
+
+.nat .bit .pris { margin: 3px 0; } .fot .stjs + .pris { margin-left: 6px; }

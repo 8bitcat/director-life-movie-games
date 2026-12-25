@@ -30,7 +30,13 @@ const PFX = BUNDLE + '.';
 const TESTKOP = Q.has('testkop');
 const NP = () => plug('NativePurchases');
 export const kanKopa = () => !!NP() || TESTKOP;
-const priser = {};
+const priser = {}, belopp = {};
+// hur mycket billigare Hela filmstaden är än delarna köpta var för sig, räknat ur App Stores egna priser → procent eller 0
+export function spar(){
+  const p = (k) => belopp[k] || (TESTKOP ? PRODUKTER[k].kr : 0), f = p('filmstad'), t = p('team'), m = p('monster'), s = p('stoft');
+  if(!f || !t || !m || !s) return 0;
+  const n = Math.floor((1 - f / (t + m + s * 500 / 150)) * 100); return n >= 10 ? n : 0;
+}
 export const prisText = (k) => priser[k] || (NP() ? '...' : PRODUKTER[k].usd);
 // p7: ett köp visas bara när App Store har svarat med produkten (eller i proven med ?testkop=1)
 export const laddad = (k) => !!priser[k] || TESTKOP;
@@ -85,7 +91,7 @@ export function startaButik(nar){
   try { np.addListener?.('transactionUpdated', (tx) => { const k = bokfor(tx); if(k){ if(!kopPagar) h('kop', { sku: k, plats: 'sent' }); nar?.(k); } }); } catch { /* ok */ }
   np.getProducts({ productIdentifiers: Object.keys(PRODUKTER).map(k => PFX + k), productType: 'inapp', vantaTills: true })
     .then((r) => { for(const pr of r?.products || []){ const k = String(pr.identifier || pr.productIdentifier || '').slice(PFX.length);
-      if(PRODUKTER[k] && pr.priceString){ priser[k] = String(pr.priceString).replace(/[\u00a0\u202f\u2009]/g, ' '); } } nar?.(null); })
+      if(PRODUKTER[k] && pr.priceString){ priser[k] = String(pr.priceString).replace(/[\u00a0\u202f\u2009]/g, ' '); if(+pr.price > 0) belopp[k] = +pr.price; } } nar?.(null); })
     .catch(() => {});
   setTimeout(() => { aterstall(true).then((n) => { if(n > 0) nar?.(null); }).catch(() => {}); }, 3000);
 }
@@ -135,6 +141,15 @@ export function flerIkon(a, px = 22){
   im.onerror = () => { IKONER[a.id] = false; }; im.src = a.ikon; return null;
 }
 export function oppnaSpel(a){ try { st8()?.flerSpel(String(a.namn || a.id).toLowerCase().replace(/[^a-z0-9]+/g, '').slice(0, 30)); } catch { /* ok */ } oppna(a.url || storeUrl(a.id)); }
+// affischen som bild: delas som fil där telefonen klarar det, annars skickas texten med länken som förut
+export async function delaBild(c, namn){
+  try {
+    const b = atob(c.toDataURL('image/png').split(',')[1]), u = new Uint8Array(b.length); for(let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
+    const files = [new File([u], 'director-life.png', { type: 'image/png' })];
+    if(navigator.canShare?.({ files })){ h('affisch_delad', { satt: 'bild' }); await navigator.share({ files, text: L(['Now showing: {0}. Made in Director Life: Movie Games.', 'Nu på bio: {0}. Gjord i Director Life: Movie Games.'], namn) + ' https://apps.apple.com/app/id' + APP_STORE_ID }); return 'bild'; }
+  } catch(e){ if(/abort|cancel/i.test(String(e?.name || e?.message))) return 'avbruten'; }
+  h('affisch_delad', { satt: 'text' }); return dela();
+}
 export function dela(){
   const kod = vanner.kod();
   const text = L(['I run a film studio in a barn in Director Life: Movie Games. Come and make movies with me!', 'Jag driver en filmstudio i en lada i Director Life: Movie Games. Kom och gör film med mig!']) + (kod ? ' ' + L(['My friend code: {0}', 'Min kompiskod: {0}'], kod) : '');

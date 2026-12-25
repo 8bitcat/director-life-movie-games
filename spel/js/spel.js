@@ -9,7 +9,7 @@ import * as S from './sidor.js';
 import * as Guide from './guide.js';
 import { L, LANG } from './i18n.js';
 import { ljudStart, ljud, musik } from './ljud.js';
-import { $, e, kn, ik, tal, tid, ruta, stangAlla, iKo, tomKo, sattHinder, lapp, flyg, konfetti, haptik } from './ui.js';
+import { $, e, kn, ik, tal, tid, ruta, stangAlla, iKo, tomKo, sattHinder, sattVantar, lapp, flyg, konfetti, haptik } from './ui.js';
 import { App } from './app.js';
 
 document.documentElement.lang = LANG; G.menyBilder();
@@ -17,7 +17,7 @@ const fanns = M.ladda(); let holdM = 0, holdS = 0, visM = 0;   // hold = belöni
 Object.assign(App, {
   spara: () => { M.S.borta = Date.now(); M.spara(); },
   butikOppen: () => M.S.guideKlar && (M.S.pass >= 2 || M.S.antal >= 7),
-  brist: S.brist, valjFilm: F.valjFilm, upptaget: S.teamUpptaget, tagningar: F.tagningar, guide: () => { stangAlla(); Guide.starta(true); },
+  dolj: null, brist: S.brist, valjFilm: F.valjFilm, upptaget: S.teamUpptaget, tagningar: F.tagningar, guide: () => { stangAlla(); Guide.starta(true); },
   hall: (m, s) => { holdM += m; holdS += s; },
   slapp: (m, s, x, y) => {
     if (m) flyg('mynt', x, y, Math.min(12, 6 + Math.log10(m + 1) | 0), () => { holdM = Math.max(0, holdM - m); });
@@ -38,17 +38,20 @@ Object.assign(App, {
   kopt: (p) => {
     Guide.hande('kopt'); App.rita(); App.spara(); V.publikfest(1); ljud('bygg');
     if (p.typ === 'hall' || p.typ === 'pryl') {   // kameran åker dit och bygget syns på plats
-      stangAlla(); const y = p.typ === 'hall' ? V.L.hallar[+p.vad - 1] : (V.L.back.find((b) => b.har.includes(p.vad)) || { y: V.L.hallar[0] }).y; V.akTill(y);
-      setTimeout(() => { V.damm(208, y + 90, 40); V.gnistor(208, y + 70, 30); ljud('jubel'); }, 550);
+      stangAlla(); V.byggUpp(p.typ, p.vad, () => { ljud('jubel'); haptik('MEDIUM'); skyltar(true); }); skyltar(true); setTimeout(() => ljud('bygg'), 600);
     }
+    if (p.typ === 'skadis') { stangAlla(); V.nyStjarna(p.vad); setTimeout(() => ljud('jubel'), 1900); }
+    if (p.id === 'genre:rysare') M.S.sett.monster = 1;   // Monsterkulissen visas en gång när rysaren har öppnats
     const d = S.beskriv(p); if (p.typ === 'genre') konfetti(20);
     if (p.typ !== 'spar' || !ruta()) lapp(p.typ === 'genre' ? L(['New genre: {0}', 'Ny genre: {0}'], d.namn) : p.typ === 'skadis' ? L(['{0} joins the studio!', '{0} börjar i studion!'], d.namn) : d.namn, p.typ === 'spar' ? p.vad : 'bock', true);
   },
   efterPremiar: (r) => {
-    const f = r.f, d = M.dagNr(); if (M.S.idagFilmer?.dag !== d) M.S.idagFilmer = { dag: d, n: 0 }; M.S.idagFilmer.n++; P.h('premiar', { genre: f.genre, stjarnor: r.b }); App.spara(); if (Guide.kor()) return;
-    if (r.b >= B.ERBJUD.debutStjarnor && M.farErbjuda('debut') && P.laddad('debut')) iKo(() => { if (!S.erbjudande('debut', 'premiar')) tomKo(); }); else if (r.b >= 4.5 && !ruta()) P.gladtOgonblick('premiar', M.S.dag.spelade);
+    const f = r.f, d = M.dagNr(); if (M.S.idagFilmer?.dag !== d) M.S.idagFilmer = { dag: d, n: 0 }; M.S.idagFilmer.n++; P.h('premiar', { genre: f.genre, stjarnor: r.b }); App.spara(); if (!M.S.sett.vinst) { M.S.sett.vinst = 1; P.h('forsta_vinst'); } if (Guide.kor()) return;
+    if (!M.S.sett.fika && M.S.filmNr >= 2) return iKo(fikatips);
+    if (r.b >= B.ERBJUD.debutStjarnor && M.farErbjuda('debut') && P.laddad('debut')) iKo(() => { if (!S.erbjudande('debut', 'premiar')) tomKo(); }); else if (M.S.sett.monster && M.farErbjuda('monster') && P.laddad('monster')) iKo(() => { if (!S.erbjudande('monster', 'rysaren')) tomKo(); }); else if (r.b >= 4.5 && !ruta()) P.gladtOgonblick('premiar', M.S.dag.spelade);
   },
   tackKop: () => { App.rita(); App.spara(); },
+  byggOm: () => { if (V.skaByggaOm()) { stangAlla(); V.byggOm(() => { ljud('jubel'); konfetti(60); lapp(L(['The studio has a new look!', 'Studion har fått ett nytt utseende!']), 'hall', true); }); setTimeout(() => ljud('bygg'), 500); } },
   rita: () => { V.lagg(); skyltar(true); hud(); },
   guideSlut: (forst) => { if (forst) { lapp(L(['The studio is yours!', 'Studion är din!']), 'hall', true); konfetti(30); } setTimeout(tomKo, 1500); },
 });
@@ -56,11 +59,17 @@ Object.assign(App, {
 // ---------- händelser från studion ----------
 let nyaF = [];
 M.lyssna((n, d) => {
-  if (n === 'niva') { holdM += d.mynt; holdS += d.stoft; P.h('niva', { niva: d.niva }); setTimeout(() => stangAlla(), 350); iKo(() => S.nyNiva(d)); }
+  if (n === 'niva') { V.nyNiva(d.niva - 1, d.niva); holdM += d.mynt; holdS += d.stoft; P.h('niva', { niva: d.niva }); setTimeout(() => stangAlla(), 350); iKo(() => S.nyNiva(d)); }
   if (n === 'funktion') { if (!nyaF.length) iKo(() => { const l = nyaF; nyaF = []; S.nyFunktion(l); }); nyaF.push(d); }
   if (n === 'klar') iKo(() => { konfetti(90); lapp(L(['The whole film city is built!', 'Hela filmstaden är byggd!']), 'hall', true); });
 });
 sattHinder(() => Guide.kor());
+let holdT = 0; sattVantar(() => { const flyger = V.upptagen() || !!document.querySelector('.flyg') || (!ruta() && Math.abs(M.mynt() - holdM - visM) > Math.max(2, visM * 0.02)); if (!flyger) { holdT = 0; return false; } holdT ||= performance.now(); return performance.now() - holdT < 9000; });   // rutor väntar tills mynten har landat och bygget står klart
+// fikabubblan visas en gång, efter den andra filmen
+function fikatips() {
+  if (M.S.sett.fika || ruta()) return; M.S.sett.fika = 1; const f = V.visaFika(), b = e('button'); b.dataset.id = 'fikabubbla'; b.style.cssText = 'position:absolute;width:60px;height:60px;z-index:3'; b.onclick = () => { if (f.bubbla) fikat(V.fikaLage(f)); b.remove(); }; let lever = true; const folj = () => { if (!lever) return; const p = V.fikaLage(f); b.style.left = p.x - 30 + 'px'; b.style.top = p.y - 26 + 'px'; requestAnimationFrame(folj); }; vu.append(b); folj();
+  setTimeout(() => Guide.tipsa({ t: ['The audience is hungry! Tap the bubble to sell a snack. New ones pop up all the time.', 'Publiken är hungrig! Tryck på bubblan och sälj fika. Det kommer nya hela tiden.'], m: '[data-id=fikabubbla]', k: () => !f.bubbla }, () => { lever = false; b.remove(); App.spara(); tomKo(); }), 750);
+}
 
 // ---------- huvudet och flikarna ----------
 const hudB = (id, i, text, f, cls = '') => { const b = e('button', 'hk ' + cls, ik(i), e('span', '', text)); b.id = id; b.onclick = () => { ljud('klick'); haptik(); f(); }; return b; };
@@ -74,8 +83,15 @@ function filmFlik() {
   const k = M.S.hallar.findIndex((f, i) => f && M.arKlar(i)); if (k >= 0) { App.tillHall(k); return F.premiar(k); }
   const t = M.S.hallar.findIndex((f) => f && f.tag.length < 3); if (t >= 0) { App.tillHall(t); return F.tagningar(t); } F.valjFilm();
 }
+// ---------- genvägarna till bakgården och bion (byter till «Hallen» när man redan är där) ----------
+const gen = e('div'); gen.id = 'gen'; document.body.append(gen); const genB = ['stunt', 'biograf'].map((i, k) => { const b = e('button', 'hk', ik(i), e('span', '', '')); b.dataset.id = k ? 'genbio' : 'gengard'; b.onclick = () => { ljud('klick'); haptik(); if (b.dataset.dar) App.tillHall(0); else V.akTill(k ? V.L.bio : Math.max(76, V.L.angsslut - 330)); }; gen.append(b); return b; }); let genSig = '';
+function genvagar() {
+  gen.style.display = M.S.guideKlar && !Guide.kor() ? '' : 'none'; const y = V.vyMitt(), dar = [y < V.L.byggnad + 40, y > V.L.bio - 20], n = V.bubblor2(), s = dar.join() + n + V.L.back.length; if (s === genSig) return; genSig = s;
+  genB.forEach((b, k) => { b.dataset.dar = dar[k] ? 1 : ''; b.firstChild.replaceWith(ik(dar[k] ? 'hall' : k ? 'biograf' : 'stunt')); b.lastChild.textContent = dar[k] ? L(['Stage', 'Hallen']) : k ? L(['Cinema', 'Bion']) : L(['Yard', 'Gården']); b.style.display = !k && !V.L.back.length ? 'none' : ''; b.querySelector('i')?.remove(); if (k && n && !dar[k]) b.append(e('i', 'antal', n)); });
+}
 let sigMal = '';
 function hud() {
+  genvagar();
   const m = Math.max(0, M.mynt() - holdM); visM += (m - visM) * 0.35; if (Math.abs(m - visM) < 1) visM = m;
   const a = tal(visM + 0.01), s = tal(Math.max(0, M.S.stoft - holdS)), q = $('#hmynt span'), w = $('#hstoft span'); if (q.textContent !== a) q.textContent = a; if (w.textContent !== s) w.textContent = s;
   const g = M.mal(), sg = g.typ + g.nu + g.niva; if (sg !== sigMal) { sigMal = sg; malB.replaceChildren(...App.malrad().childNodes); }
@@ -88,18 +104,19 @@ function hud() {
 const vu = $('#vu'); let paneler = [];
 function skyltar(tvinga) {
   if (tvinga) {
-    vu.replaceChildren(); paneler = M.S.hallar.map((f, i) => { const d = e('div', 'hp'); d.style.top = V.L.hallar[i] + 'px'; d.dataset.hall = i; vu.append(d); return { d, sig: '' }; });
+    vu.replaceChildren(); paneler = M.S.hallar.map((f, i) => { const d = e('div', 'hp'); d.style.top = V.L.hallar[i] + 'px'; d.dataset.hall = i; if (V.byggs()?.typ === 'hall' && V.byggs().vad === i) d.style.visibility = 'hidden'; vu.append(d); return { d, sig: '' }; });
     if (V.L.tomt != null) { const n = M.S.hallar.length + 1, b = M.BOK.find((x) => x.id === 'hall:' + n), t = e('div', 'vskylt', L(['Stage {0}: in the studio book at level {1}', 'Hall {0}: i studioboken på nivå {1}'], n, b.niva)); t.style.top = V.L.tomt + 60 + 'px'; vu.append(t); }
   }
   paneler.forEach((p, i) => {
     const f = M.S.hallar[i], klar = f && M.arKlar(i), hk = f && !klar ? M.hoppKostar(i) : null, st = f ? '' : M.kanStarta(), sig = f ? [f.nr, klar, f.tag.length, hk].join() : 'tom' + st;
-    if (sig !== p.sig) { p.sig = sig; p.tid = null; bygg(p, i, f, klar, hk, st); if (klar && !tvinga) { ljud('fanfar'); V.gnistor(208, V.L.hallar[i] + 60, 20); } }
+    if (sig !== p.sig) { p.sig = sig; p.tid = p.led = null; bygg(p, i, f, klar, hk, st); if (klar && !tvinga) { ljud('fanfar'); V.gnistor(208, V.L.hallar[i] + 60, 20); } }
+    if (p.led) { const l = M.S.hallar.map((x, k) => (x && !M.arKlar(k) ? M.kvar(k) : 1e9)), m = Math.min(...l), s = L(['Free in {0}', 'Ledigt om {0}'], tid(m < 1e9 ? m : 0)); if (p.led.textContent !== s) p.led.textContent = s; }
     if (p.tid) { p.tid.textContent = tid(M.kvar(i)); p.st.style.width = 100 - M.kvar(i) / ((f.klar - f.start) / 1000) * 100 + '%'; }
   });
 }
 function bygg(p, i, f, klar, hk, st) {
   const ned = e('div', 'ned');
-  if (!f) { ned.append(st === 'team' ? kn(L(['The crew is busy', 'Teamet är upptaget']), 'gra', () => S.teamUpptaget('team'), { ikon: 'klocka', id: 'upptaget' }) : kn(L(['New film', 'Ny film']), 'gron', () => F.valjFilm(), { ikon: 'film', id: 'nyfilm', cls: 'stor' })); p.d.replaceChildren(ned); return; }
+  if (!f) { ned.append(st === 'team' ? kn(L(['The crew is busy', 'Teamet är upptaget']), 'gra', () => S.teamUpptaget('team'), { ikon: 'klocka', id: 'upptaget', barn: (p.led = e('span', 'nr')) }) : kn(L(['New film', 'Ny film']), 'gron', () => F.valjFilm(), { ikon: 'film', id: 'nyfilm', cls: 'stor' })); p.d.replaceChildren(ned); return; }
   if (klar) ned.append(kn(L(['Premiere!', 'Premiär!']), 'rod', () => F.premiar(i), { ikon: 'biograf', id: 'premiar', cls: 'stor puls' }));
   else {
     if (f.tag.length < 3) ned.append(kn(L(['Action!', 'Tagning!']) + ` ${f.tag.length}/3`, 'gul', () => F.tagningar(i), { ikon: 'kamera', id: 'tagning', cls: 'puls' }));
@@ -117,9 +134,10 @@ duk.addEventListener('pointerdown', (ev) => { dr = { y: ev.clientY, y0: ev.clien
 duk.addEventListener('pointermove', (ev) => { if (!dr) return; const d = dr.y - ev.clientY; if (Math.abs(ev.clientY - dr.y0) > 8) dr.flytt = true; if (dr.flytt) { V.skrolla(d); fart = d / Math.max(1, ev.timeStamp - dr.t) * 1000; } dr.y = ev.clientY; dr.t = ev.timeStamp; });
 const slappt = (ev) => { if (!dr) return; if (!dr.flytt && ev.type === 'pointerup') tryck(ev.clientX, ev.clientY); else if (ev.timeStamp - dr.t > 80) fart = 0; dr = null; };
 duk.addEventListener('pointerup', slappt); duk.addEventListener('pointercancel', slappt); duk.addEventListener('wheel', (ev) => V.skrolla(ev.deltaY), { passive: true });
+function fikat(t) { V.fikat(t.f); const n = M.fika(), [a, b] = V.vyTill(t.x, t.y); App.hall(n, 0); App.slapp(n, 0, a, b); ljud('biljett'); haptik(); }
 function tryck(x, y) {
   if (Guide.kor()) return; const t = V.traff(x, y); if (!t) return;
-  if (t.typ === 'fika') { V.fikat(t.f); const n = M.fika(), [a, b] = V.vyTill(t.x, t.y); App.hall(n, 0); App.slapp(n, 0, a, b); ljud('biljett'); haptik(); return; }
+  if (t.typ === 'fika') return fikat(t);
   if (t.typ === 'hund') { V.skall(); ljud('skall'); V.gnistor(t.x, t.y, 8); haptik(); return; }
   if (t.typ === 'hall') {
     const f = M.S.hallar[t.i]; if (!f) (M.kanStarta() === 'ok' ? F.valjFilm() : S.teamUpptaget('team')); else if (M.arKlar(t.i)) F.premiar(t.i); else if (f.tag.length < 3) F.tagningar(t.i); else { V.skall(t.i); ljud('skall'); }

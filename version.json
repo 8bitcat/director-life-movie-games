@@ -1,6 +1,6 @@
 {
-  "version": "1.0.1",
-  "title": "Guiden fortsätter där du var om du stänger appen",
-  "zip": "app-paket/studio-1.0.1.zip",
-  "sha256": "04a17948ae5605f6aa3aeb54062cc553a4e416045402de31930b786df77f7643"
+  "version": "1.0.2",
+  "title": "En livligare studio, recensioner i Dalbladet och en enklare Ny film",
+  "zip": "app-paket/studio-1.0.2.zip",
+  "sha256": "b27c10a6f4a65be53a520f79cb971e8eb1483c01460cf9c934b2d1ce9d29624b"
 }

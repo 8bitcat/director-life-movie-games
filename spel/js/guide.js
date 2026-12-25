@@ -6,10 +6,10 @@ import { ljud } from './ljud.js';
 import { $, e, kn, px, ruta, haptik } from './ui.js';
 import { klappa } from './grafik.js';
 import { App } from './app.js';
-let igang = false, steg = 0, bas, elr, hander = {}, sedan = 0, repris = false;
+let igang = false, tips = null, steg = 0, bas, elr, hander = {}, sedan = 0, repris = false;
 export const kor = () => igang;
 const har = (id) => ruta()?.id === id;
-const STEG = [
+let STEG = null; const GUIDEN = [
   { t: ['Welcome to Tallydale! This old barn is your film studio now. Klappa and I will help you.', 'Välkommen till Tallydale! Den här gamla ladan är din filmstudio nu. Klappa och jag hjälper dig.'], info: 1 },
   { t: ['An empty stage! Tap New film.', 'En tom hall! Tryck på Ny film.'], m: '.hp [data-id=nyfilm]', k: () => har('film') || M.S.hallar[0] },
   { t: ['Bo Barley loves comedy, and the diner fits it perfectly. Tap Shoot!', 'Bo Barley älskar komedi och kaféet passar perfekt. Tryck på Spela in!'], m: '[data-id=spelain]', k: () => !!M.S.hallar[0], oppna: () => { if (!ruta()) App.valjFilm(); } },
@@ -24,8 +24,13 @@ const STEG = [
   { t: ['Open your first gift!', 'Öppna din första gåva!'], m: '[data-ruta=idag] [data-id=gava]', k: () => !M.gavaKlar() },
 ];
 export function starta(om = false) {
-  if (igang) return;
+  if (igang) return; STEG = GUIDEN; tips = null;
   igang = true; repris = om; steg = om ? 0 : Math.min(M.S.guide || 0, STEG.length - 1); hander = {}; bas = $('#guide'); bas.replaceChildren();
+  oppna();
+}
+// ett enda steg utanför guiden, t.ex. fikabubblan första gången: { t, m, k } som i GUIDEN
+export function tipsa(s, klar) { if (igang) return false; STEG = [s]; tips = klar || (() => {}); igang = true; repris = true; steg = 0; hander = {}; bas = $('#guide'); bas.replaceChildren(); oppna(); return true; }
+function oppna() {
   elr = { m: [0, 1, 2, 3].map(() => e('div', 'mork')), ram: e('div', 'ram'), bub: e('div', 'bub') };
   elr.m.forEach((d) => { d.onpointerdown = (ev) => { ev.preventDefault(); if (STEG[steg]?.info) return; ljud('oj'); elr.ram.classList.remove('skaka'); void elr.ram.offsetWidth; elr.ram.classList.add('skaka'); setTimeout(() => elr.ram.classList.remove('skaka'), 320); haptik(); }; });
   bas.append(...elr.m, elr.ram, elr.bub); bubbla(); requestAnimationFrame(tick);
@@ -40,8 +45,8 @@ function fram() {
   if (steg >= STEG.length) return slut(false); bubbla();
 }
 function slut(hoppad) {
-  igang = false; bas.replaceChildren(); const forst = !M.S.guideKlar; M.S.guideKlar = true; M.S.borta = Date.now();
-  if (forst) P.h(hoppad ? 'guide_hoppad' : 'guide_klar', { steg }); App.spara(); App.rita(); App.guideSlut?.(forst);
+  igang = false; bas.replaceChildren(); if (tips) { const f = tips; tips = null; return f(hoppad); } const forst = !M.S.guideKlar; M.S.guideKlar = true; M.S.borta = Date.now();
+  if (forst) { P.h(hoppad ? 'guide_hoppad' : 'guide_klar', { steg }); if (!hoppad) P.h('intro_klar'); } App.spara(); App.rita(); App.guideSlut?.(forst);
 }
 export function hande(n) { hander[n] = true; }
 const lagg = (d, x, y, w, h) => { d.style.cssText = `left:${x}px;top:${y}px;width:${Math.max(0, w)}px;height:${Math.max(0, h)}px`; };
@@ -52,8 +57,8 @@ function tick(nu) {
   if (s.info) { lagg(m[0], 0, 0, W, H); for (const i of [1, 2, 3]) lagg(m[i], 0, 0, 0, 0); ram.style.display = 'none'; bub.style.display = ''; bub.style.top = Math.round(H * 0.4) + 'px'; }
   else if (!el) {
     m.forEach((d) => lagg(d, 0, 0, 0, 0)); ram.style.display = 'none'; bub.style.display = 'none';
-    if (nu - sedan > 700) { if (s.oppna) s.oppna(); else if (steg === 1 || steg === 4 || steg === 5) App.tillHall(0); }
-    if (nu - sedan > 6000 && (repris || steg > 6) && !ruta()) fram();
+    if (tips) { if (nu - sedan > 5000) return slut(true); } else if (nu - sedan > 700) { if (s.oppna) s.oppna(); else if (steg === 1 || steg === 4 || steg === 5) App.tillHall(0); }
+    if (nu - sedan > 6000 && (repris || steg > 6) && !ruta() && !tips) fram();
   } else {
     const r = el.getBoundingClientRect(), hl = (s.hal && document.querySelector(s.hal)?.getBoundingClientRect()) || { left: r.left - 6, top: r.top - 6, right: r.right + 6, bottom: r.bottom + 6 };
     lagg(m[0], 0, 0, W, hl.top); lagg(m[1], 0, hl.bottom, W, H - hl.bottom); lagg(m[2], 0, hl.top, hl.left, hl.bottom - hl.top); lagg(m[3], hl.right, hl.top, W - hl.right, hl.bottom - hl.top);
