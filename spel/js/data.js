@@ -25,7 +25,23 @@ export const GENRER = {
   hjalte:  { namn: ['Superhero', 'Superhjälte'], nara: ['rymd', 'sport'], pryl: 'kran', farg: 0x3d6cb8, kuliss: ['Rooftops', 'Hustaken'],
     manus: [['Captain Cardigan', 'Kapten Kofta'], ['The Amazing Librarian', 'Den otroliga bibliotekarien'], ['Cape in the Wash', 'Manteln i tvätten'], ['Doctor Drizzle', 'Doktor Duggregn'], ['The Mild Hulda', 'Den milda Hulda']] },
 };
-export const GENREORDNING = ['komedi', 'aventyr', 'rymd', 'kostym', 'rysare', 'sport', 'deckare', 'sjo', 'western', 'musikal', 'saga', 'hjalte'];
+// de sex genrerna i studion vid havet
+Object.assign(GENRER, {
+  undervatten: { namn: ['Underwater', 'Undervatten'], nara: ['sjo', 'dino'], pryl: 'ubat', farg: 0x2f9ab0, kuliss: ['Coral reef', 'Korallrevet'],
+    manus: [['The Shy Submarine', 'Den blyga ubåten'], ['Mermaid on a Bicycle', 'Sjöjungfru på cykel'], ['Bubbles for Breakfast', 'Bubblor till frukost'], ['The Clam Who Knew Too Much', 'Musslan som visste för mycket'], ['Goldfish of Fortune', 'Lyckans guldfisk']] },
+  mat:     { namn: ['Cooking', 'Matfilm'], nara: ['komedi', 'cirkus'], pryl: 'gryta', farg: 0xe88a48, kuliss: ['Grand kitchen', 'Storköket'],
+    manus: [['The Last Meatball', 'Den sista köttbullen'], ['Soup of the Century', 'Århundradets soppa'], ['A Pinch of Thunder', 'En nypa åska'], ['The Cheese Whisperer', 'Ostviskaren'], ['Waiter on Skates', 'Kyparen på rullskridskor']] },
+  cirkus:  { namn: ['Circus', 'Cirkus'], nara: ['musikal', 'mat'], pryl: 'karusell', farg: 0xd84c5c, kuliss: ['Big top', 'Cirkustältet'],
+    manus: [['The Afraid-of-Heights Acrobat', 'Akrobaten med höjdskräck'], ['Clown on Holiday', 'Clownen har semester'], ['The Juggling Baker', 'Den jonglerande bagaren'], ['One Wheel Too Few', 'Ett hjul för lite'], ['The Cannon Said No', 'Kanonen sa nej']] },
+  dino:    { namn: ['Dinosaurs', 'Dinosaurier'], nara: ['aventyr', 'undervatten'], pryl: 'dino', farg: 0x7a9c48, kuliss: ['Volcano valley', 'Vulkandalen'],
+    manus: [['Vegetarian Rex', 'Den vegetariska rexen'], ['The Egg Is Hatching', 'Ägget kläcks'], ['Dentist to a Dinosaur', 'Dinosauriens tandläkare'], ['The Long Neck Problem', 'Problemet med långa halsar'], ['Footprint in the Pudding', 'Fotspår i puddingen']] },
+  agent:   { namn: ['Secret agent', 'Agentfilm'], nara: ['deckare', 'robot'], pryl: 'helikopter', farg: 0x3a4a68, kuliss: ['Secret base', 'Hemliga basen'],
+    manus: [['Agent Oatmeal', 'Agent Havregryn'], ['The Umbrella Phone', 'Paraplytelefonen'], ['Licence to Nap', 'Rätt att sova'], ['The Spy Who Sneezed', 'Spionen som nös'], ['Double Agent Bob', 'Dubbelagent Bosse']] },
+  robot:   { namn: ['Robots', 'Robotfilm'], nara: ['rymd', 'agent'], pryl: 'robotarm', farg: 0x8a94a8, kuliss: ['Robot workshop', 'Robotverkstan'],
+    manus: [['The Toaster Rebellion', 'Brödrostarnas uppror'], ['Beep Means Love', 'Pip betyder kärlek'], ['Rusty Learns to Dance', 'Roffe Rost lär sig dansa'], ['Battery Not Included', 'Batteri ingår ej'], ['The Vacuum Hero', 'Dammsugarhjälten']] },
+});
+export const DALGENRER = ['komedi', 'aventyr', 'rymd', 'kostym', 'rysare', 'sport', 'deckare', 'sjo', 'western', 'musikal', 'saga', 'hjalte'], HAVGENRER = ['undervatten', 'mat', 'cirkus', 'dino', 'agent', 'robot'];
+export const GENREORDNING = [...DALGENRER, ...HAVGENRER];
 // ratt = passar perfekt, nara = passar ganska bra, drom = drömrollen
 export const SKADIS = {
   bo:      { namn: 'Bo Barley', ratt: 'komedi', nara: 'western', drom: 'rymd' }, tilda: { namn: 'Tilda Finch', ratt: 'aventyr', nara: 'komedi', drom: 'kostym' },
@@ -40,20 +56,27 @@ export const SKADIS = {
   melody:  { namn: 'Melody Park', ratt: 'musikal', nara: 'komedi', drom: 'rysare' }, felix: { namn: 'Felix Tapper', ratt: 'musikal', nara: 'saga', drom: 'hjalte' },
   ivy:     { namn: 'Ivy Bramble', ratt: 'saga', nara: 'kostym', drom: 'sport' }, tor: { namn: 'Tor Ashby', ratt: 'saga', nara: 'aventyr', drom: 'deckare' },
   max:     { namn: 'Max Mighty', ratt: 'hjalte', nara: 'rymd', drom: 'musikal' }, stella: { namn: 'Stella Bright', ratt: 'hjalte', nara: 'sport', drom: 'western' },
+  marina:  { namn: 'Marina Swell', ratt: 'undervatten', nara: 'sjo', drom: 'cirkus' }, finn: { namn: 'Finn Bubbles', ratt: 'undervatten', nara: 'dino', drom: 'mat' },
+  rosa:    { namn: 'Rosa Basil', ratt: 'mat', nara: 'komedi', drom: 'agent' }, zaza: { namn: 'Zaza Flip', ratt: 'cirkus', nara: 'musikal', drom: 'undervatten' },
+  rex:     { namn: 'Rex Fields', ratt: 'dino', nara: 'aventyr', drom: 'robot' }, benny: { namn: 'Benny Butter', ratt: 'mat', nara: 'cirkus', drom: 'dino' },
+  vera:    { namn: 'Vera Veil', ratt: 'agent', nara: 'deckare', drom: 'mat' }, otto: { namn: 'Otto Bolt', ratt: 'robot', nara: 'agent', drom: 'cirkus' },
   dotty:   { namn: 'Dotty Plum', ratt: 'komedi', nara: 'musikal', drom: 'saga', kop: true },
 };
 export const SKADISORDNING = Object.keys(SKADIS).filter((k) => !SKADIS[k].kop);
 export const PRYLAR = {
   rals: ['Camera rails', 'Kameraräls'], vind: ['Wind machine', 'Vindmaskin'], rok: ['Smoke machine', 'Rökmaskin'], stunt: ['Stunt track', 'Stuntbana'], regn: ['Rain machine', 'Regnmaskin'], tank: ['Water tank', 'Vattentank'],
   kran: ['Camera crane', 'Kamerakran'], gata: ['Backlot street', 'Utomhusgata'], orkester: ['Orchestra pit', 'Orkesterdike'], drake: ['Dragon puppet', 'Drakdocka'], gronduk: ['Green screen', 'Grön duk'], fontan: ['Star fountain', 'Stjärnfontän'],
+  ubat: ['Submarine', 'Ubåt'], gryta: ['Giant pot', 'Jättegryta'], karusell: ['Carousel', 'Karusell'], dino: ['Robot dinosaur', 'Robotdinosaurie'], helikopter: ['Helicopter', 'Helikopter'], robotarm: ['Robot arm', 'Robotarm'],
 };
 export const SPARNAMN = {
   kamera: ['Camera', 'Kamera'], lampor: ['Lamps', 'Lampor'], ljud: ['Sound boom', 'Ljudbom'], loge: ['Dressing room', 'Loge'], kostym: ['Costume rack', 'Kostymställ'],
   smink: ['Make-up table', 'Sminkbord'], klipp: ['Editing desk', 'Klippbord'], biograf: ['Barn cinema', 'Ladbiografen'], fika: ['Snack cart', 'Fikavagn'], tavla: ['Billboard', 'Reklamtavla'],
+  bryggbio: ['Beach cinema', 'Strandbion'], glass: ['Ice cream stand', 'Glasståndet'], fyr: ['Lighthouse', 'Fyren'], batar: ['Boats', 'Båtarna'], lyktor: ['Lanterns', 'Lyktorna'],
 };
 export const LANGDNAMN = { kort: ['Short', 'Kortfilm'], mellan: ['Featurette', 'Novellfilm'], lang: ['Feature', 'Långfilm'], episk: ['Epic', 'Episk film'], stor: ['Blockbuster', 'Storfilm'] };
 export const NIVANAMN = [['Borrowed barn', 'Lånade ladan'], ['Barn studio', 'Ladstudion'], ['Village studio', 'Bystudion'], ['Picture house', 'Filmhuset'], ['Valley pictures', 'Dalens film'],
-  ['Big stage', 'Stora scenen'], ['Star studio', 'Stjärnstudion'], ['Silver lot', 'Silverstudion'], ['Golden lot', 'Guldstudion'], ['Film city', 'Filmstaden']];
+  ['Big stage', 'Stora scenen'], ['Star studio', 'Stjärnstudion'], ['Silver lot', 'Silverstudion'], ['Golden lot', 'Guldstudion'], ['Film city', 'Filmstaden'],
+  ['Beach hut', 'Strandboden'], ['Pier studio', 'Bryggstudion'], ['Lagoon pictures', 'Lagunfilm'], ['Harbour studio', 'Hamnstudion'], ['Island studio', 'Östudion'], ['Lighthouse pictures', 'Fyrfilm'], ['Seven bays studio', 'Sju vikar'], ['Ocean film city', 'Havets filmstad']];
 export const STILNAMN = { neon: ['Neon', 'Neon'], guld: ['Gold', 'Guld'], vinter: ['Winter', 'Vinter'], retro: ['Silent era', 'Stumfilm'], sommar: ['Summer', 'Sommar'], natt: ['Midnight', 'Midnatt'], drom: ['Dream', 'Dröm'], galax: ['Galaxy', 'Galax'], monster: ['Monster', 'Monster'] };
 // rubrikerna på App Store-bilderna (K27, tools/storebilder.cjs)
 export const BUTIKSRUBRIKER = [['Call the takes yourself!', 'Ropa tagning själv!'], ['Premiere your own movies', 'Ha premiär på dina egna filmer'], ['Mix genres, scripts and stars', 'Blanda genrer, manus och stjärnor'], ['Collect all 60 posters', 'Samla alla 60 affischer'], ['Grow a barn into a film city', 'Gör ladan till en filmstad']];

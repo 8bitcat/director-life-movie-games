@@ -1,5 +1,6 @@
-// Tolv målade kulisser (112×50 bildpunkter) och nio kulisstilar. Allt ritas i kod med kit.js, Drömgården-stilen.
+// De målade kulisserna (112×50 bildpunkter) och nio kulisstilar. Allt ritas i kod med kit.js, Drömgården-stilen.
 import { D, TEAL, MASS, KROM, LOVG, LOVR, klot, ring, box, ror, plank, golv, tegel, tyg, draperi, kappa, lov, fonster, blommor, himmel, moln, ljus, mork } from './mal.js';
+import { havscener } from './havkuliss.js';
 const A = window.ARK, C = A.PAL, H = A.hash;
 export const KW = 112, KH = 50;
 const VA = [0xfffaf0, 0xece2d4, 0xc8bcb8, 0x948a94], LJ = 0xfff0a0;
@@ -113,6 +114,7 @@ const TILL = {
   monster(P, w, h) { for (let x = 4; x < w - 4; x += 8) for (let i = 0; i < 4; i++) { P.rect(x + i, 3 + i, 7 - i * 2, 1, C.vitt[0]); P.rect(x + i, h - 4 - i, 7 - i * 2, 1, C.vitt[1]); } for (const x of [12, w - 13]) { P.ellips(x, 3, 5, 4, 0x9ae07a); P.ellips(x, 3, 3, 3, C.vitt[0]); P.rect(x, 3, 2, 2, 0x2e1a4a); } },
 };
 // ritar en kuliss med ram och stil: (KW+6)×(KH+6) bildpunkter
+Object.assign(SCENER, havscener({ stjarnor, berg, strala, lampskarm }));
 export function ritaKuliss(P, genre, stil) {
   const Q = A.Pix(KW, KH); SCENER[genre](Q); const r = RAM[stil] || RAM.bas, w = KW + 6, h = KH + 6; P.rect(0, 0, w, h, r[1]); for (let i = 0; i < w; i += 5) { P.px(i, 1, r[2]); P.px(i + 2, h - 2, r[2]); } P.rect(0, 0, w, 1, r[0]); P.rect(0, 0, 1, h, r[0]); P.rect(0, h - 1, w, 1, r[3]); P.rect(w - 1, 0, 1, h, r[3]); P.ram(2, 2, w - 4, h - 4, r[2]);
   for (let y = 0; y < KH; y++) for (let x = 0; x < KW; x++) P.px(x + 3, y + 3, Q.get(x, y)); TILL[stil]?.(P, w, h);

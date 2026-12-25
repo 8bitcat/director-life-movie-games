@@ -3,18 +3,25 @@
 import * as G from './grafik.js';
 import * as M from './studio.js';
 import { FIKA } from './balans.js';
+import * as Hav from './varldhav.js';
 const F = window.FIGUR, W = 416, HX = 12, RX = 16, r2 = G.rita2;
 export const H = { hall: 244, rum: 128, bio: 200, gata: 150 };
 const RUMMEN = ['loge', 'kostym', 'smink', 'klipp', 'fika', 'tavla'];
 const BACK = [['gata', 'kran'], ['regn', 'drake', 'gronduk'], ['tank', 'fontan', 'orkester'], ['stunt', 'rok', 'vind']], BACKH = [142, 126, 136, 100];
 let duk, g, bw = 390, bh = 844, t = 0, y0 = 0, mal = null, topp = 120, bott = 90;
 export let L = null;   // den uträknade layouten
+// två platser: dalen med hall 1–4 och havet med hall 5–7. Bara den ena ritas, och byt() går över med en våg
+let plats = 'dal', vag = 0; export const vidHavet = () => plats === 'hav', platsFor = (i) => (i >= Hav.HAVHALL ? 'hav' : 'dal'), havspryl = (k) => Hav.HAVPRYL.includes(k);
+export const forsta = () => (vidHavet() ? Hav.HAVHALL : 0);
+export function byt(p) { if (p === plats || (p === 'hav' && !M.havet())) return false; const bk = bygge?.klar; plats = p; vag = 1; bygge = null; if (nyast) { nyast.klar?.(); nyast = null; } folk.forEach((f) => { f.bubbla = 0; }); hund.hall = forsta(); hund.lage = 'sitt'; hund.t = 2; lagg(); y0 = hem(); mal = null; bk?.(); return true; }
+// första lediga hallen där man står (−1 om alla är upptagna)
+export const ledigHar = () => M.S.hallar.findIndex((f, i) => !f && platsFor(i) === plats);
 export const oy = () => Math.round(y0 / 2) * 2, ox = () => Math.round((bw - W) / 4) * 2;
-const riktig = () => (M.niva() > 6 ? 2 : M.niva() > 3 ? 1 : 0);
+const riktig = () => (vidHavet() ? 3 : M.niva() > 6 ? 2 : M.niva() > 3 ? 1 : 0);
 // ombyggnaden på nivå 4 och 7: det gamla huset står kvar tills dammet har sopat förbi (byggOm)
-let gammal = null, omb = null; export const tier = (y = 0) => (omb ? (y + 60 > omb.y ? riktig() : gammal) : gammal ?? riktig());
+let gammal = null, omb = null; export const tier = (y = 0) => (vidHavet() ? 3 : omb ? (y + 60 > omb.y ? riktig() : gammal) : gammal ?? riktig());
 export function nyNiva(fran, till) { const T = (n) => (n > 6 ? 2 : n > 3 ? 1 : 0); if (T(fran) !== T(till)) gammal = T(fran); }
-export const skaByggaOm = () => gammal != null && !omb;
+export const skaByggaOm = () => gammal != null && !omb && !vidHavet();
 export function byggOm(klar) { if (!skaByggaOm()) return klar?.(); akTill(L.bio); omb = { y: L.gata + 160, klar, vanta: 0.5 }; }
 // ett köp byggs upp på plats: kameran åker dit först, sedan växer det ur dammet
 let bygge = null, nyast = null;
@@ -33,12 +40,13 @@ function stegScener(dt) {
 export function start(c) { duk = c; g = c.getContext('2d', { alpha: false }); storlek(); lagg(); y0 = hem(); }
 export function storlek(tp = topp, bt = bott) { topp = tp; bott = bt; bw = innerWidth; bh = innerHeight; duk.width = bw; duk.height = bh; g.imageSmoothingEnabled = false; if (L) y0 = klamp(y0); }
 export function lagg() {
+  if (vidHavet()) return (L = Hav.lagg(H));
   const l = { back: [], hallar: [] }; let y = 76; BACK.forEach((rad, i) => { const har = rad.filter((k) => M.har('pryl:' + k)); if (har.length) { l.back.push({ y, h: BACKH[i], har }); y += BACKH[i]; } }); if (!l.back.length) y += 40; l.angsslut = y; y += 14;
-  l.byggnad = y; const n = M.S.hallar.length; if (n < 4) { l.tomt = y; y += H.hall + 6; } y += 56; l.hus = y; for (let i = n - 1; i >= 0; i--) { l.hallar[i] = y; y += H.hall; }
+  l.byggnad = y; const n = Math.min(Hav.HAVHALL, M.S.hallar.length); if (n < 4) { l.tomt = y; y += H.hall + 6; } y += 56; l.hus = y; for (let i = n - 1; i >= 0; i--) { l.hallar[i] = y; y += H.hall; }
   l.rum = {}; RUMMEN.forEach((k, i) => { l.rum[k] = { x: RX + (i % 3) * 128, y: y + (i > 2 ? H.rum : 0) }; }); y += H.rum * 2; l.bio = y; y += H.bio; l.gata = y; y += H.gata; l.h = y; L = l; return l;
 }
 const klamp = (v) => Math.max(-topp, Math.min(L.h - bh + bott, v));
-export const hem = () => klamp(L.hallar[0] - Math.max(topp + 6, (bh - H.hall) / 2 - 60));
+export const hem = () => klamp((L.hallar[forsta()] ?? L.hus) - Math.max(topp + 6, (bh - H.hall) / 2 - 60));
 export function skrolla(dy) { mal = null; y0 = klamp(y0 + dy); }
 export function akTill(y, direkt) { const v = klamp(y - topp - Math.max(20, (bh - topp - bott - H.hall) / 2)); if (direkt) { y0 = v; mal = null; } else mal = v; }
 export const vyTill = (x, y) => [x + ox(), y - oy()];
@@ -46,7 +54,7 @@ export const vyTill = (x, y) => [x + ox(), y - oy()];
 // ---------- publiken ----------
 const folk = [], bubblor = []; let nastaFolk = 0, nastaFika = 4;
 const PLATS = []; for (let r = 0; r < 3; r++) for (let i = 0; i < 7; i++) if (i !== 3) PLATS.push([72 + i * 44, 146 + r * 22, r]);
-export const maxFolk = () => Math.min(PLATS.length, 4 + M.niva() + (M.sparNiva('biograf') >> 1));
+export const maxFolk = () => Math.min(PLATS.length, vidHavet() ? 6 + (M.sparNiva('bryggbio') >> 1) : 4 + M.niva() + (M.sparNiva('biograf') >> 1));
 function nyGast() {
   const ledig = PLATS.filter((p) => !folk.some((f) => f.plats === p)); if (!ledig.length || folk.length >= maxFolk()) return; const plats = ledig[Math.random() * ledig.length | 0], v = Math.random() < 0.5;
   folk.push({ look: G.slumpLook(Math.random), plats, x: v ? -30 : W + 30, y: H.bio + 60 + Math.random() * 40, dir: v ? 3 : 2, lage: 'in', fas: Math.random() * 9, sitt: 22 + Math.random() * 40, fart: 52 + Math.random() * 22 });
@@ -77,7 +85,7 @@ const partiklar = [];
 export function damm(x, y, n = 14) { for (let i = 0; i < n; i++) partiklar.push({ x: x + (Math.random() - 0.5) * 80, y: y + (Math.random() - 0.5) * 24, vx: (Math.random() - 0.5) * 60, vy: -20 - Math.random() * 40, l: 0.7 + Math.random() * 0.4, f: ['#e8d8b8', '#d0bc98', '#fff8ec'][i % 3], s: 6 }); }
 export function gnistor(x, y, n = 18) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, v = 40 + Math.random() * 90; partiklar.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 40, l: 0.6 + Math.random() * 0.5, f: ['#f6d050', '#fff8ec', '#e8604c', '#5cb0a8'][i % 4], s: 4, ty: 160 }); } }
 export function steg(dt) {
-  t += dt; if (mal != null) { const d = mal - y0; y0 += d * Math.min(1, dt * 7); if (Math.abs(d) < 1) { y0 = mal; mal = null; } } stegFolk(dt); stegHund(dt); stegScener(dt);
+  t += dt; vag = Math.max(0, vag - dt * 2.2); if (mal != null) { const d = mal - y0; y0 += d * Math.min(1, dt * 7); if (Math.abs(d) < 1) { y0 = mal; mal = null; } } stegFolk(dt); stegHund(dt); stegScener(dt);
   for (let i = partiklar.length; i--;) { const p = partiklar[i]; p.l -= dt; if (p.l <= 0) { partiklar.splice(i, 1); continue; } p.x += p.vx * dt; p.y += p.vy * dt; p.vy += (p.ty || 30) * dt; }
 }
 // ---------- ritningen ----------
@@ -105,25 +113,36 @@ function hallen(i, y) {
   const kx = M.har('pryl:rals') && f && !klar ? 300 + Math.round(Math.sin(t * 0.5) * 14) * 2 : 318; skugga(kx + 36, y + 206, 26); spegel(G.kamera(M.S.agt.filmstad ? 9 : kam), kx, y + 118);
 }
 const MOT = new Map(); const motspel = (f) => { if (!MOT.has(f.nr)) { if (MOT.size > 12) MOT.clear(); const l = M.skadisar().filter((k) => k !== f.stjarna && !M.S.hallar.some((q) => q && q.stjarna === k)); MOT.set(f.nr, G.look(l[f.nr % Math.max(1, l.length)] || 'gus', f.genre)); } return MOT.get(f.nr); };
-export const regihall = () => { const i = M.S.hallar.findIndex((f) => f && !M.arKlar(M.S.hallar.indexOf(f))); return i < 0 ? 0 : i; };
+export const regihall = () => { const i = M.S.hallar.findIndex((f, k) => f && L.hallar[k] != null && !M.arKlar(k)); return i < 0 ? forsta() : i; };
+const radPrylar = (b, liv2) => { const sum = b.har.reduce((s, k) => s + G.pryl(k).width * 2, 0), m = (W - sum) / (b.har.length + 1); let x = m; for (const k of b.har) { const c = G.pryl(k), py = b.y + b.h - 6 - c.height * 2, vx = bygge && bygge.vad === k; if (!liv2) jord(x + c.width, b.y + b.h - 8, c.width + 6); if (vx) { bygge.x = x + c.width; bygge.bas = b.y + b.h - 8; if (bygge.u) { g.save(); g.beginPath(); g.rect(x - 4, py - 8, c.width * 2 + 8, c.height * 2 + 8); g.clip(); r2(g, c, x, py + (1 - bygge.u) * c.height * 2); g.restore(); } } else { skugga(x + c.width, b.y + b.h - 8, c.width - 8); r2(g, c, x, py); (liv2 || liv)(k, Math.round(x / 2) * 2, Math.round(py / 2) * 2); } x += c.width * 2 + m; } };
+const hallarna = (syns) => L.hallar.forEach((y, i) => { if (!syns(y - 30, H.hall + 60)) return; if (bygge?.vad !== i || bygge.typ !== 'hall') return hallen(i, y); r2(g, G.tomt(vidHavet()), HX, y); if (bygge.u) { const u = Math.round(H.hall * bygge.u / 2) * 2; g.save(); g.beginPath(); g.rect(HX - 6, y + H.hall - u, 404, u); g.clip(); hallen(i, y); g.restore(); } });
+const publik = (y, stolar) => { for (let r = 0; r < 3; r++) { for (const f of folk) if (f.lage === 'sitt' && f.plats[2] === r) F.rita(g, f.look, f.jubel ? 'jubel' : 'idle', 1, Math.floor((t + f.fas) * (f.jubel ? 10 : 3)), f.x, y + f.plats[1]); stolar(r); } };
 function bion(y) {
   const n = M.sparNiva('biograf'); r2(g, G.bio(n, tier(y)), HX, y); const s = M.S.sist; g.save(); g.beginPath(); g.rect(HX + 116, y + 16, 160, 84); g.clip(); g.fillStyle = '#fff8ec'; g.fillRect(HX + 116, y + 16, 160, 84);
   if (s) { r2(g, G.kuliss(s.kuliss, ''), HX + 78, y + 2); F.rita(g, G.look(s.stjarna, s.genre), REPLIK[Math.floor(t / 1.6) % 8], 0, Math.floor(t * 6), HX + 196 + Math.round(Math.sin(t * 0.7) * 12) * 2, y + 98); } else { g.fillStyle = '#e8d8b8'; for (let i = 0; i < 6; i++) g.fillRect(HX + 124 + i * 26, y + 54, 12, 4); } g.restore();
-  for (let r = 0; r < 3; r++) { for (const f of folk) if (f.lage === 'sitt' && f.plats[2] === r) F.rita(g, f.look, f.jubel ? 'jubel' : 'idle', 1, Math.floor((t + f.fas) * (f.jubel ? 10 : 3)), f.x, y + f.plats[1]); r2(g, G.stolar(n), 44, y + 128 + r * 22); }
+  publik(y, (r) => r2(g, G.stolar(n), 44, y + 128 + r * 22));
 }
 const SLUMP = (x, y) => { const h = window.ARK.hash(x / 32, y / 32, 3); return h < 0.4 ? 0 : h < 0.8 ? 1 : h < 0.93 ? 2 : 3; };
 export function rita() {
-  const Y = oy(), X = ox(); g.setTransform(1, 0, 0, 1, 0, 0); const syns = (y, h) => y + h > Y && y < Y + bh; g.fillStyle = '#6fb04e'; g.fillRect(0, 0, bw, bh); g.setTransform(1, 0, 0, 1, X, -Y);
+  const Y = oy(), X = ox(); g.setTransform(1, 0, 0, 1, 0, 0); const syns = (y, h) => y + h > Y && y < Y + bh; g.fillStyle = vidHavet() ? '#4cb0d8' : '#6fb04e'; g.fillRect(0, 0, bw, bh); g.setTransform(1, 0, 0, 1, X, -Y);
+  if (vidHavet()) Hav.rita({ g, L, X, Y, t, bw, bh, syns, skugga, fig, gaster: G.TEAMLOOK, publik, hallarna: () => hallarna(syns), radPrylar: (b, l) => radPrylar(b, (k, x, y) => l({ g, t }, k, x, y)) }); else ritaDal(X, Y, syns);
+  ritaFolk(); if (vag > 0) ritaVag();
+}
+function ritaDal(X, Y, syns) {
   const vg = Math.ceil((L.gata + 36) / 32) * 32, v0 = -Math.ceil((X + 32) / 32) * 32; for (let y = Math.floor(Y / 32) * 32; y < Y + bh; y += 32) for (let x = v0; x < bw - X; x += 32) { const v = SLUMP(x, y); r2(g, y >= vg && y < vg + 96 ? G.gata(v & 3, y === vg ? 0 : y === vg + 64 ? 2 : 1) : G.gras(v), x, y); }
   if (syns(-160, 250)) for (let r = 0; r < 4; r++) for (let x = v0 - 20 + (r & 1) * 30; x < bw - X; x += 58) r2(g, G.trad((x + r * 3) % 7 === 0 ? 1 : 0), x, -130 + r * 34);
-  for (const b of L.back) if (syns(b.y, b.h)) { const sum = b.har.reduce((s, k) => s + G.pryl(k).width * 2, 0), m = (W - sum) / (b.har.length + 1); let x = m; for (const k of b.har) { const c = G.pryl(k), py = b.y + b.h - 6 - c.height * 2, vx = bygge && bygge.vad === k; jord(x + c.width, b.y + b.h - 8, c.width + 6); if (vx) { bygge.x = x + c.width; bygge.bas = b.y + b.h - 8; if (bygge.u) { g.save(); g.beginPath(); g.rect(x - 4, py - 8, c.width * 2 + 8, c.height * 2 + 8); g.clip(); r2(g, c, x, py + (1 - bygge.u) * c.height * 2); g.restore(); } } else { skugga(x + c.width, b.y + b.h - 8, c.width - 8); r2(g, c, x, py); liv(k, Math.round(x / 2) * 2, Math.round(py / 2) * 2); } x += c.width * 2 + m; } }
+  for (const b of L.back) if (syns(b.y, b.h)) radPrylar(b);
   if (!L.back.length && syns(76, 60)) { r2(g, G.buske(0), 60, 84); r2(g, G.buske(1), 300, 92); r2(g, G.trad(1), 340, 40); }
   if (L.tomt != null && syns(L.tomt, H.hall)) r2(g, G.tomt(), HX, L.tomt);
   if (syns(L.hus - 70, L.gata - L.hus + 70)) { g.fillStyle = '#4a2c26'; g.fillRect(HX - 6, L.hus - 4, 404, L.gata - L.hus + 4); r2(g, G.tak(tier(L.hus - 60)), HX - 14, L.hus - 64); }
-  L.hallar.forEach((y, i) => { if (!syns(y - 30, H.hall + 60)) return; if (bygge?.vad !== i || bygge.typ !== 'hall') return hallen(i, y); r2(g, G.tomt(), HX, y); if (bygge.u) { const u = Math.round(H.hall * bygge.u / 2) * 2; g.save(); g.beginPath(); g.rect(HX - 6, y + H.hall - u, 404, u); g.clip(); hallen(i, y); g.restore(); } });
+  hallarna(syns);
   const lediga = M.skadisar().filter((k) => !M.S.hallar.some((f) => f && f.stjarna === k)); RUMMEN.forEach((k, i) => { const p = L.rum[k]; if (!syns(p.y, H.rum)) return; r2(g, G.rum(k, M.sparNiva(k), tier(p.y)), p.x, p.y); const s = lediga[(i + Math.floor(t / 40)) % lediga.length]; if (s && (M.sparNiva(k) || i === 0) && lediga.indexOf(s) >= 0 && i < lediga.length) fig(G.look(s), ['stracka', 'dans', 'wave', 'idle', 'fniss', 'klappa'][i], 0, i * 1.3, p.x + (k === 'loge' ? 92 : 98), p.y + 122); });
   if (syns(L.bio, H.bio)) bion(L.bio);
   if (syns(L.gata - 30, H.gata + 110)) { r2(g, G.sockel(), HX - 8, L.gata); r2(g, G.kiosk(), 26, L.gata - 48); for (const x of [120, 236]) r2(g, G.rep(), x, L.gata + 18); r2(g, G.buske(0), 330, L.gata + 2); r2(g, G.buske(1), 290, L.gata + 6); r2(g, G.lykta(), 376, L.gata - 40); r2(g, G.lykta(), 4, L.gata - 40); }
+}
+// vågen som sveper över skärmen när man byter plats
+function ritaVag() { const h = Math.round(bh * vag / 2) * 2, y = oy(), x0 = -ox(); g.fillStyle = '#4cb0d8'; g.fillRect(x0, y, bw, h); for (let x = 0; x < bw; x += 2) { const k = Math.round(Math.sin(x / 26 + t * 6) * 5) * 2; g.fillStyle = '#4cb0d8'; g.fillRect(x0 + x, y + h - 2, 2, 14 + k); g.fillStyle = '#ffffff'; g.fillRect(x0 + x, y + h + 12 + k, 2, 6); } }
+function ritaFolk() {
   for (const f of folk.filter((f) => f.lage !== 'sitt').sort((a, b) => a.y - b.y)) fig(f.look, 'walk', f.dir, f.fas, f.x, L.bio + f.y);
   if (nyast) { const n = nyast; r2(g, G.vaska(), n.x + (n.fas === 'in' ? 14 : 16), n.y - 26); fig(G.look(n.s), n.fas === 'vink' ? 'wave' : 'walk', n.fas === 'in' ? 2 : n.fas === 'vink' ? 0 : 1, 0, n.x, n.y); }
   for (const f of folk) if (f.bubbla) { f.bt = Math.min(1, (f.bt || 0) + 0.12); const hopp = Math.round(Math.sin(t * 3 + f.fas)) * 2, x = f.x - 18, y = L.bio + f.y - 96 + hopp + (1 - f.bt) * 14; g.fillStyle = '#5a3a30'; g.fillRect(x - 4, y - 2, 44, 42); g.fillStyle = '#fffaf0'; g.fillRect(x - 2, y, 40, 38); g.fillStyle = '#5a3a30'; g.fillRect(x + 14, y + 40, 8, 4); g.drawImage(G.ikon('fika'), x, y, 36, 36); }
@@ -148,8 +167,8 @@ function liv(k, x, y) {
 export function traff(px, py) {
   const x = px - ox(), y = py + oy(); for (const f of folk) if (f.bubbla && Math.abs(x - f.x) < 30 && Math.abs(y - (L.bio + f.y - 76)) < 34) return { typ: 'fika', f, x: f.x, y: L.bio + f.y - 80 };
   const hy = L.hallar[hund.hall]; if (hy != null && x > hund.x - 6 && x < hund.x + 60 && y > hy + 132 && y < hy + 194) return { typ: 'hund', x: hund.x + 26, y: hy + 150 };
-  for (let i = 0; i < L.hallar.length; i++) if (y >= L.hallar[i] && y < L.hallar[i] + H.hall) return { typ: 'hall', i }; for (const k in L.rum) { const p = L.rum[k]; if (x >= p.x && x < p.x + 128 && y >= p.y && y < p.y + 128) return { typ: 'rum', k }; }
-  if (L.tomt != null && y >= L.tomt && y < L.tomt + H.hall) return { typ: 'tomt' }; if (y >= L.bio && y < L.bio + H.bio) return { typ: 'bio' }; if (y >= 60 && y < L.byggnad) return { typ: 'backlot' }; return null;
+  for (let i = 0; i < L.hallar.length; i++) if (y >= L.hallar[i] && y < L.hallar[i] + H.hall) return { typ: 'hall', i }; const hv = vidHavet() && Hav.traff(x, y, L); if (hv) return hv; for (const k in L.rum) { const p = L.rum[k]; if (x >= p.x && x < p.x + 128 && y >= p.y && y < p.y + 128) return { typ: 'rum', k }; }
+  if (L.tomt != null && y >= L.tomt && y < L.tomt + H.hall) return { typ: 'tomt' }; if (y >= L.bio && y < L.bio + H.bio) return { typ: 'bio' }; if (y >= (L.brygga ?? 60) && y < L.byggnad) return { typ: 'backlot' }; return null;
 }
 export const fikat = (f) => { f.bubbla = 0; f.jubel = 1.2; f.sitt += 8; };
 export const folkAntal = () => folk.length;

@@ -2,7 +2,7 @@
 // Mäts med balansagenten (C:/GamesProjects/balansagenten, spelet directorlife).
 
 // ---------- studioboken: 200 köp i tio nivåer om tjugo ----------
-export const ANTAL_KOP = 200, PER_NIVA = 20, NIVAER = 10;
+export const DAL_KOP = 200, ANTAL_KOP = 360, PER_NIVA = 20, NIVAER = 18;   // köp 200–359 är studion vid havet (30 dagar till, nivå 11–18)
 export const nivaAv = (n) => Math.min(NIVAER, 1 + Math.floor(n / PER_NIVA));
 // Sakerna som bara finns en gång ligger på fasta platser i boken. Resten fylls med uppgraderingar.
 export const FASTA = {
@@ -11,16 +11,21 @@ export const FASTA = {
   26: 'hall:2', 82: 'hall:3', 145: 'hall:4', 34: 'team:2', 87: 'team:3',
   21: 'pryl:rals', 35: 'pryl:vind', 50: 'pryl:rok', 62: 'pryl:stunt', 74: 'pryl:regn', 94: 'pryl:tank', 105: 'pryl:kran', 112: 'pryl:gata',
   131: 'pryl:orkester', 152: 'pryl:drake', 179: 'pryl:gronduk', 195: 'pryl:fontan',
+  // havet: en ny hall först, sedan något nytt ungefär vart femte köp
+  200: 'hall:5', 253: 'hall:6', 331: 'hall:7', 235: 'team:4', 307: 'team:5',
+  205: 'genre:undervatten', 229: 'genre:mat', 260: 'genre:cirkus', 283: 'genre:dino', 312: 'genre:agent', 337: 'genre:robot',
+  217: 'pryl:ubat', 247: 'pryl:gryta', 273: 'pryl:karusell', 295: 'pryl:dino', 324: 'pryl:helikopter', 349: 'pryl:robotarm',
 };
-export const SKADIS_PLATSER = [6, 12, 24, 32, 40, 48, 55, 68, 76, 85, 96, 102, 115, 119, 134, 140, 155, 161, 169, 182, 189, 192];   // 22 st, två finns från start
+export const SKADIS_PLATSER = [6, 12, 24, 32, 40, 48, 55, 68, 76, 85, 96, 102, 115, 119, 134, 140, 155, 161, 169, 182, 189, 192, 211, 224, 240, 267, 288, 301, 317, 343];   // 30 st, två finns från start
+export const HAVSPAR = ['bryggbio', 'glass', 'fyr', 'batar', 'lyktor'];
 export const SPAR = ['kamera', 'lampor', 'ljud', 'loge', 'kostym', 'smink', 'klipp', 'biograf', 'fika', 'tavla'];
 
 // ---------- inkomst och priser ----------
 export const TAKT0 = 0.35;                         // mynt per sekund när ladan är tom
 export const LYFT = { spar: 1.09, skadis: 1.09, pryl: 1.11, genre: 1.32, hall: 1.32, team: 1.2 };
 // Så många minuters inkomst kostar köp nummer i (räknat på inkomsten när allt före det är köpt)
-export const minuter = (i) => (i < 16 ? 0.9 + i * 0.4 : i < 100 ? 7.3 + (i - 16) * 0.105 : Math.min(MINUTER_TAK, 16.1 + (i - 100) * 0.115));
-export const MINUTER_TAK = 21;
+export const minuter = (i) => (i < 16 ? 0.9 + i * 0.4 : i < 100 ? 7.3 + (i - 16) * 0.105 : i >= DAL_KOP ? 17 + (i - DAL_KOP) * 0.36 : Math.min(MINUTER_TAK, 16.1 + (i - 100) * 0.16));
+export const MINUTER_TAK = 27;
 export const runda = (x) => { if (x < 100) return Math.round(x); const p = 10 ** (Math.floor(Math.log10(x)) - 1); return Math.round(x / p) * p; };
 
 // ---------- filmerna ----------
@@ -58,7 +63,7 @@ export function hoppPris(sek) {
 }
 
 // ---------- det som öppnas längs vägen (efter så många köp i studioboken) ----------
-export const FUNKTIONER = { bestallning: 7, affischer: 7, trailer: 26, drom: 36, tema: 44, gala: 54, stunt: 64, gast: 80, blandning: 88, uppfoljare: 98, festival: 117 };
+export const FUNKTIONER = { bestallning: 7, affischer: 7, trailer: 26, drom: 36, tema: 44, gala: 54, stunt: 64, gast: 80, blandning: 88, uppfoljare: 98, festival: 117, havet: DAL_KOP };
 
 // ---------- köpen ----------
 export const KOP = {

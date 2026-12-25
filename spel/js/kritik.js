@@ -17,6 +17,12 @@ const UDDA = {
   musikal: ['Somebody forgot to tell the cast that there was a stage.', 'Någon glömde berätta för skådespelarna att de stod på en scen.'],
   saga: ['A castle, a dragon and no explanation. Our editor cried.', 'Ett slott, en drake och ingen förklaring. Redaktören grät.'],
   hjalte: ['Everything happens on a rooftop. Hold on to your hat.', 'Allt händer på ett hustak. Håll i hatten.'],
+  undervatten: ['Everyone was under water. I held my breath to be polite.', 'Alla var under vattnet. Jag höll andan för att vara artig.'],
+  mat: ['Set in a kitchen, for reasons unknown. I left hungry.', 'Den utspelar sig i ett kök, oklart varför. Jag gick hem hungrig.'],
+  cirkus: ['There was a circus tent in the way of the whole plot.', 'Ett cirkustält stod i vägen för hela handlingen.'],
+  dino: ['A volcano in the background, and nobody mentioned it.', 'En vulkan i bakgrunden, och ingen sa något om den.'],
+  agent: ['The base was so secret that {1} got lost in it.', 'Basen var så hemlig att {1} gick vilse i den.'],
+  robot: ['The robots in the background acted best. Beep.', 'Robotarna i bakgrunden spelade bäst. Pip.'],
 };
 // rätt kuliss och bra betyg: en rad per genre
 const BRA = {
@@ -32,6 +38,12 @@ const BRA = {
   musikal: ['I sang all the way home. My neighbours have moved.', 'Jag sjöng hela vägen hem. Grannarna har flyttat.'],
   saga: ['And they all lived happily ever after, me too.', 'Och så levde de lyckliga i alla sina dagar, jag också.'],
   hjalte: ['I tied a towel around my neck and ran home.', 'Jag knöt en handduk runt halsen och sprang hem.'],
+  undervatten: ['Deep, blue and lovely. My shoes are still wet.', 'Djup, blå och ljuvlig. Mina skor är fortfarande blöta.'],
+  mat: ['I ate my ticket and asked for seconds.', 'Jag åt upp biljetten och bad om en till.'],
+  cirkus: ['I tried to juggle on the way home. Sorry about the eggs.', 'Jag försökte jonglera på vägen hem. Förlåt för äggen.'],
+  dino: ['A film with real bite. I roared along.', 'En film med riktigt bett. Jag vrålade med.'],
+  agent: ['I cannot say how good it was. It is a secret.', 'Jag får inte säga hur bra den var. Det är hemligt.'],
+  robot: ['I came as a critic and left as a robot. Beep beep.', 'Jag kom som recensent och gick hem som robot. Pip pip.'],
 };
 const LAG = [['The best part was the ice cream afterwards.', 'Bäst var glassen efteråt.'], ['{1} tried. So did my chair.', '{1} försökte. Det gjorde stolen också.'], ['I have seen paint dry with more plot.', 'Jag har sett färg torka med bättre handling.'], ['Klappa the dog slept through it. Wise dog.', 'Hunden Klappa sov sig igenom den. Klok hund.']];
 const MELLAN = [['Nice, a bit wobbly, and somebody waved at the camera.', 'Trevlig, lite vinglig, och någon vinkade till kameran.'], ['{1} was good. The microphone was also in it.', '{1} var bra. Mikrofonen var också med.'], ['I would see it again, if it rains.', 'Jag ser gärna om den, om det regnar.'], ['Almost great. The ending came just before the coffee.', 'Nästan lysande. Slutet kom strax före kaffet.']];

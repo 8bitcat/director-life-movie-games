@@ -1,4 +1,4 @@
-// Allt ljud i spelet gjort i kod: 20 effekter och 13 musikslingor (studion och en per genre). Inga inspelningar, inga AI-ljud.
+// Allt ljud i spelet gjort i kod: 20 effekter och 19 musikslingor (studion och en per genre). Inga inspelningar, inga AI-ljud.
 // Varje ljud ritas en gång i en OfflineAudioContext (webbläsarens egen ljudtråd, så spelet hackar inte) och sparas som buffert.
 const hz = (n) => 440 * 2 ** ((n - 69) / 12);
 let brusB = null; const brus = (C) => { if (brusB?.sampleRate === C.sampleRate) return brusB; const b = C.createBuffer(1, C.sampleRate, C.sampleRate), d = b.getChannelData(0); let s = 12345; for (let i = 0; i < d.length; i++) { s = (s * 1103515245 + 12345) & 0x7fffffff; d[i] = s / 0x3fffffff - 1; } return (brusB = b); };
@@ -39,6 +39,12 @@ const T = {
   'tema-western': { bpm: 112, rot: 64, sk: 'moll', ack: '1 1 7 1 1 4 5 1', mel: '1.15---- 5.53---- 7.74---- 1------- a.a5---- 6.64---- 5.57---- 1-----..', ins: 'gitarr', bas: 'tva', komp: 'off', tr: 'hov' },
   'tema-musikal': { bpm: 140, rot: 65, sk: 'dur', ack: '1 6 2 5 3 6 2 5', mel: '5-.5a-.a a-6-3--. 4-.46-.6 7-6-5--. 7-.75-.5 a-6-3--. 4.5.6.4. 7-----..', ins: 'piano', bas: 'gang', komp: 'off', tr: 'rock', sving: 0.12 },
   'tema-saga': { bpm: 100, rot: 62, sk: 'dur', takt: 6, ack: '1 3 4 1 4 1 2 5', mel: '3-45-- 7-5--- 6-a-6- 5----- a-ba-6 5-31-- 2-34-6 5-----', ins: 'flojt', bas: 'lang', komp: 'arp', tr: '' },
+  'tema-undervatten': { bpm: 92, rot: 65, sk: 'lyd', takt: 6, ack: '1 2 1 6 4 2 5 1', mel: '5--3-5 6--4-- 5-a--- 7----- 6-a-b- a--6-- 5-4-2- 1-----', ins: 'klocka', bas: 'lang', komp: 'arp', tr: '' },
+  'tema-mat': { bpm: 124, rot: 60, sk: 'dur', takt: 6, ack: '1 1 5 1 4 1 5 1', mel: '5-35-3 1-3-5- 4-24-2 3----- 6-a-6- 5-3-1- 2-4-7- 1-----', ins: 'dragspel', bas: 'vals', komp: 'vals', tr: 'stamp' },
+  'tema-cirkus': { bpm: 146, rot: 62, sk: 'dur', ack: '1 1 5 5 1 4 5 1', mel: '5.6.5.6. 5-3.1.3. 4.5.4.5. 4-2.7-.. 5.6.5.6. a-b.a.6. 5.4.3.2. 1-5.1-..', ins: 'orgel', bas: 'tva', komp: 'off', tr: 'polka' },
+  'tema-dino': { bpm: 104, rot: 55, sk: 'dor', ack: '1 1 4 1 7 4 5 1', mel: '1---1.3. 4--31--- 4---4.6. 5------- 7---7.6. 4--64--- 5.4.3.2. 1-----..', ins: 'horn', bas: 'puls', komp: 'lang', tr: 'stamp' },
+  'tema-agent': { bpm: 116, rot: 57, sk: 'harm', ack: '1 1 4 1 6 4 5 1', mel: '1..15.4. 3--.1... 4..46.5. 3--.1... 6..6a.7. 6--.4... 5.4.2.7. 1-----..', ins: 'gitarr', bas: 'gang', komp: 'gles', tr: 'visp' },
+  'tema-robot': { bpm: 130, rot: 60, sk: 'mix', ack: '1 7 4 1 1 7 5 1', mel: '1.1.5.5. 4.4.2--. 6.6.4.4. 5-3-1--. 1.1.5.5. 7.7.b--. a.7.5.4. 1-1.1-..', ins: 'synt', bas: 'puls', komp: 'off', tr: 'rock' },
   'tema-hjalte': { bpm: 128, rot: 60, sk: 'mix', ack: '1 1 7 4 1 6 7 1', mel: '1---5--- a--.a.b. c-b-7--- 6---4--- 1---5--- c--.c.b. b-a-7-b- a-----..', ins: 'horn', bas: 'puls', komp: 'lang', tr: 'marsch' },
 };
 const nr = (c) => (c >= 'a' ? c.charCodeAt(0) - 90 : +c - 1);

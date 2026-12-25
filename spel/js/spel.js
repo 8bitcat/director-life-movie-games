@@ -17,7 +17,7 @@ const fanns = M.ladda(); let holdM = 0, holdS = 0, visM = 0;   // hold = belöni
 Object.assign(App, {
   spara: () => { M.S.borta = Date.now(); M.spara(); },
   butikOppen: () => M.S.guideKlar && (M.S.pass >= 2 || M.S.antal >= 7),
-  dolj: null, brist: S.brist, valjFilm: F.valjFilm, upptaget: S.teamUpptaget, tagningar: F.tagningar, guide: () => { stangAlla(); Guide.starta(true); },
+  dolj: null, brist: S.brist, valjFilm: F.valjFilm, upptaget: S.teamUpptaget, tagningar: F.tagningar, guide: () => { stangAlla(); App.byt('dal'); Guide.starta(true); },
   hall: (m, s) => { holdM += m; holdS += s; },
   slapp: (m, s, x, y) => {
     if (m) flyg('mynt', x, y, Math.min(12, 6 + Math.log10(m + 1) | 0), () => { holdM = Math.max(0, holdM - m); });
@@ -28,15 +28,17 @@ Object.assign(App, {
     const d = e('div', 'radk', e('b', 'nr', `${m.nu}/${m.av}`), e('span', '', m.typ === 'niva' ? L(['to studio level {0}', 'till studionivå {0}'], m.niva) : L(['Posters', 'Affischer'])), e('div', 'stapel', i));
     d.style.cssText = 'padding:4px 2px 8px;font-size:15px'; return d;
   },
-  tillHall: (i = 0) => V.akTill(V.L.hallar[i] ?? V.L.hallar[0]),
-  tillKlar: () => { const i = M.S.hallar.findIndex((f, k) => f && M.arKlar(k)); if (i >= 0) App.tillHall(i); },
+  // studion har två platser: byt(plats) går över till dalen eller havet, och tillHall byter själv när hallen ligger på den andra
+  byt: (p) => { if (!V.byt(p)) return false; fart = 0; ljud('hopp'); skyltar(true); genvagar(); return true; },
+  tillHall: (i = V.forsta()) => { if (V.L.hallar[i] == null) App.byt(V.platsFor(i)); V.akTill(V.L.hallar[i] ?? V.L.hallar[V.forsta()] ?? V.L.hus); },
+  tillKlar: () => { const i = hittaHall((f, k) => M.arKlar(k)); if (i >= 0) App.tillHall(i); },
   hande: (n, d) => { Guide.hande(n); if (n === 'tagningarKlara' && !Guide.kor()) { const f = M.S.hallar[d]; if (f && f.langd !== 'kort' && P.kanFraga()) iKo(S.notisfraga); } },
   filmStartad: (i) => {
     App.tillHall(i); ljud('bygg'); V.damm(208, V.L.hallar[i] + 120, 24); App.rita(); App.spara(); const f = M.S.hallar[i]; P.h('film_start', { genre: f.genre, langd: f.langd });
     setTimeout(() => { if (!ruta() && M.S.hallar[i] === f && !f.tag.length) F.tagningar(i); }, 1500);
   },
   kopt: (p) => {
-    Guide.hande('kopt'); App.rita(); App.spara(); V.publikfest(1); ljud('bygg');
+    Guide.hande('kopt'); if (p.typ === 'hall') App.byt(V.platsFor(+p.vad - 1)); if (p.typ === 'pryl') App.byt(V.havspryl(p.vad) ? 'hav' : 'dal'); App.rita(); App.spara(); V.publikfest(1); ljud('bygg');
     if (p.typ === 'hall' || p.typ === 'pryl') {   // kameran åker dit och bygget syns på plats
       stangAlla(); V.byggUpp(p.typ, p.vad, () => { ljud('jubel'); haptik('MEDIUM'); skyltar(true); }); skyltar(true); setTimeout(() => ljud('bygg'), 600);
     }
@@ -61,14 +63,14 @@ let nyaF = [];
 M.lyssna((n, d) => {
   if (n === 'niva') { V.nyNiva(d.niva - 1, d.niva); holdM += d.mynt; holdS += d.stoft; P.h('niva', { niva: d.niva }); setTimeout(() => stangAlla(), 350); iKo(() => S.nyNiva(d)); }
   if (n === 'funktion') { M.S.sett['n_' + d] = 1; if (!nyaF.length) iKo(() => { const l = nyaF; nyaF = []; S.nyFunktion(l); }); nyaF.push(d); }
-  if (n === 'klar') iKo(() => { konfetti(90); lapp(L(['The whole film city is built!', 'Hela filmstaden är byggd!']), 'hall', true); });
+  if (n === 'klar') iKo(() => { konfetti(90); lapp(d.havet ? L(['The whole studio by the sea is built!', 'Hela studion vid havet är byggd!']) : L(['The whole film city is built!', 'Hela filmstaden är byggd!']), 'hall', true); });
 });
 sattHinder(() => Guide.kor());
 let holdT = 0; sattVantar(() => { const flyger = V.upptagen() || !!document.querySelector('.flyg') || (!ruta() && Math.abs(M.mynt() - holdM - visM) > Math.max(2, visM * 0.02)); if (!flyger) { holdT = 0; return false; } holdT ||= performance.now(); return performance.now() - holdT < 9000; });   // rutor väntar tills mynten har landat och bygget står klart
 // fikabubblan visas en gång, efter den andra filmen
 function fikatips() {
   if (M.S.sett.fika || ruta()) return; M.S.sett.fika = 1; const f = V.visaFika(), b = e('button'); b.dataset.id = 'fikabubbla'; b.style.cssText = 'position:absolute;width:60px;height:60px;z-index:3'; b.onclick = () => { if (f.bubbla) fikat(V.fikaLage(f)); b.remove(); }; let lever = true; const folj = () => { if (!lever) return; const p = V.fikaLage(f); b.style.left = p.x - 30 + 'px'; b.style.top = p.y - 26 + 'px'; requestAnimationFrame(folj); }; vu.append(b); folj();
-  setTimeout(() => Guide.tipsa({ t: ['The audience is hungry! Tap the bubble to sell a snack. New ones pop up all the time.', 'Publiken är hungrig! Tryck på bubblan och sälj fika. Det kommer nya hela tiden.'], m: '[data-id=fikabubbla]', k: () => !f.bubbla }, () => { lever = false; b.remove(); App.spara(); tomKo(); }), 750);
+  setTimeout(() => (ruta() ? (M.S.sett.fika = 0, lever = false, b.remove(), tomKo()) : Guide.tipsa({ t: ['The audience is hungry! Tap the bubble to sell a snack. New ones pop up all the time.', 'Publiken är hungrig! Tryck på bubblan och sälj fika. Det kommer nya hela tiden.'], m: '[data-id=fikabubbla]', k: () => !f.bubbla }, () => { lever = false; b.remove(); App.spara(); tomKo(); })), 750);   // hann spelaren öppna en ruta väntar tipset till nästa premiär
 }
 
 // ---------- huvudet och flikarna ----------
@@ -79,15 +81,18 @@ $('#hstoft').style.flex = '0 1 92px';
 const FLIK = [['studio', 'bok', ['Studio', 'Studio'], () => S.studio()], ['stjarnor', 'folk', ['Stars', 'Stjärnor'], () => S.stjarnorna()], ['film', 'film', ['Film', 'Film'], () => filmFlik()],
   ['affischer', 'affisch', ['Posters', 'Affischer'], () => (M.oppen('affischer') ? S.affischer() : lapp(L(['The poster wall opens after {0} purchases', 'Affischväggen öppnas efter {0} köp'], B.FUNKTIONER.affischer - M.S.antal), 'las'))], ['idag', 'idag', ['Today', 'Idag'], () => S.idag()]];
 for (const [id, i, n, f] of FLIK) { const b = e('button', '', ik(i), e('span', '', L(n))); b.dataset.flik = id; b.onclick = () => { ljud('klick'); haptik(); f(); }; $('#nav').append(b); }
+// hallen med en film som passar: helst på platsen där man står
+const hittaHall = (q) => { const l = M.S.hallar.map((f, i) => (f && q(f, i) ? i : -1)).filter((i) => i >= 0); return l.find((i) => V.L.hallar[i] != null) ?? l[0] ?? -1; };
 function filmFlik() {
-  const k = M.S.hallar.findIndex((f, i) => f && M.arKlar(i)); if (k >= 0) { App.tillHall(k); return F.premiar(k); }
-  const t = M.S.hallar.findIndex((f) => f && f.tag.length < 3); if (t >= 0) { App.tillHall(t); return F.tagningar(t); } F.valjFilm();
+  const k = hittaHall((f, i) => M.arKlar(i)); if (k >= 0) { App.tillHall(k); return F.premiar(k); }
+  const t = hittaHall((f) => f.tag.length < 3); if (t >= 0) { App.tillHall(t); return F.tagningar(t); } F.valjFilm();
 }
-// ---------- genvägarna till bakgården och bion (byter till «Hallen» när man redan är där) ----------
-const gen = e('div'); gen.id = 'gen'; document.body.append(gen); const genB = ['stunt', 'biograf'].map((i, k) => { const b = e('button', 'hk', ik(i), e('span', '', '')); b.dataset.id = k ? 'genbio' : 'gengard'; b.onclick = () => { ljud('klick'); haptik(); if (b.dataset.dar) App.tillHall(0); else V.akTill(k ? V.L.bio : Math.max(76, V.L.angsslut - 330)); }; gen.append(b); return b; }); let genSig = '';
+// ---------- genvägarna till havet (eller dalen), bakgården och bion (byter till «Hallen» när man redan är där) ----------
+const gen = e('div'); gen.id = 'gen'; document.body.append(gen); const havB = e('button', 'hk'); havB.dataset.id = 'genhav'; havB.onclick = () => { haptik(); App.byt(V.vidHavet() ? 'dal' : 'hav'); }; gen.append(havB); const genB = ['stunt', 'biograf'].map((i, k) => { const b = e('button', 'hk', ik(i), e('span', '', '')); b.dataset.id = k ? 'genbio' : 'gengard'; b.onclick = () => { ljud('klick'); haptik(); if (b.dataset.dar) App.tillHall(); else V.akTill(k ? V.L.bio : Math.max(V.L.brygga ?? 76, V.L.angsslut - 330)); }; gen.append(b); return b; }); let genSig = '';
 function genvagar() {
-  gen.style.display = M.S.guideKlar && !Guide.kor() ? '' : 'none'; const y = V.vyMitt(), dar = [y < V.L.byggnad + 40, y > V.L.bio - 20], n = V.bubblor2(), s = dar.join() + n + V.L.back.length; if (s === genSig) return; genSig = s;
-  genB.forEach((b, k) => { b.dataset.dar = dar[k] ? 1 : ''; b.firstChild.replaceWith(ik(dar[k] ? 'hall' : k ? 'biograf' : 'stunt')); b.lastChild.textContent = dar[k] ? L(['Stage', 'Hallen']) : k ? L(['Cinema', 'Bion']) : L(['Yard', 'Gården']); b.style.display = !k && !V.L.back.length ? 'none' : ''; b.querySelector('i')?.remove(); if (k && n && !dar[k]) b.append(e('i', 'antal', n)); });
+  gen.style.display = M.S.guideKlar && !Guide.kor() ? '' : 'none'; const y = V.vyMitt(), dar = [y < V.L.byggnad + 40, y > V.L.bio - 20], n = V.bubblor2(), hv = V.vidHavet(), kl = M.S.hallar.filter((f, i) => f && V.L.hallar[i] == null && M.arKlar(i)).length, s = [dar, n, V.L.back.length, hv, kl, M.havet()].join(); if (s === genSig) return; genSig = s;
+  havB.style.display = M.havet() ? '' : 'none'; havB.replaceChildren(ik(hv ? 'hall' : 'hav'), e('span', '', hv ? L(['Valley', 'Dalen']) : L(['Beach', 'Havet']))); if (kl) havB.append(e('i', 'antal', kl));
+  genB.forEach((b, k) => { b.dataset.dar = dar[k] ? 1 : ''; b.firstChild.replaceWith(ik(dar[k] ? 'hall' : k ? 'biograf' : 'stunt')); b.lastChild.textContent = dar[k] ? L(['Stage', 'Hallen']) : k ? L(['Cinema', 'Bion']) : hv ? L(['Pier', 'Bryggan']) : L(['Yard', 'Gården']); b.style.display = !k && !V.L.back.length ? 'none' : ''; b.querySelector('i')?.remove(); if (k && n && !dar[k]) b.append(e('i', 'antal', n)); });
 }
 let sigMal = '';
 function hud() {
@@ -104,19 +109,19 @@ function hud() {
 const vu = $('#vu'); let paneler = [];
 function skyltar(tvinga) {
   if (tvinga) {
-    vu.replaceChildren(); paneler = M.S.hallar.map((f, i) => { const d = e('div', 'hp'); d.style.top = V.L.hallar[i] + 'px'; d.dataset.hall = i; if (V.byggs()?.typ === 'hall' && V.byggs().vad === i) d.style.visibility = 'hidden'; vu.append(d); return { d, sig: '' }; });
+    vu.replaceChildren(); paneler = M.S.hallar.map((f, i) => { const d = e('div', 'hp'); if (V.L.hallar[i] == null) return { d, sig: '', borta: true }; d.style.top = V.L.hallar[i] + 'px'; d.dataset.hall = i; if (V.byggs()?.typ === 'hall' && V.byggs().vad === i) d.style.visibility = 'hidden'; vu.append(d); return { d, sig: '' }; });
     if (V.L.tomt != null) { const n = M.S.hallar.length + 1, b = M.BOK.find((x) => x.id === 'hall:' + n), t = e('div', 'vskylt', L(['Stage {0}: in the studio book at level {1}', 'Hall {0}: i studioboken på nivå {1}'], n, b.niva)); t.style.top = V.L.tomt + 60 + 'px'; vu.append(t); }
   }
   paneler.forEach((p, i) => {
     const f = M.S.hallar[i], klar = f && M.arKlar(i), hk = f && !klar ? M.hoppKostar(i) : null, st = f ? '' : M.kanStarta(), sig = f ? [f.nr, klar, f.tag.length, hk].join() : 'tom' + st;
-    if (sig !== p.sig) { p.sig = sig; p.tid = p.led = null; bygg(p, i, f, klar, hk, st); if (klar && !tvinga) { ljud('fanfar'); V.gnistor(208, V.L.hallar[i] + 60, 20); } }
+    if (sig !== p.sig) { p.sig = sig; p.tid = p.led = null; if (!p.borta) bygg(p, i, f, klar, hk, st); if (klar && !tvinga) { ljud('fanfar'); if (!p.borta) V.gnistor(208, V.L.hallar[i] + 60, 20); } }
     if (p.led) { const l = M.S.hallar.map((x, k) => (x && !M.arKlar(k) ? M.kvar(k) : 1e9)), m = Math.min(...l), s = L(['Free in {0}', 'Ledigt om {0}'], tid(m < 1e9 ? m : 0)); if (p.led.textContent !== s) p.led.textContent = s; }
     if (p.tid) { p.tid.textContent = tid(M.kvar(i)); p.st.style.width = 100 - M.kvar(i) / ((f.klar - f.start) / 1000) * 100 + '%'; }
   });
 }
 function bygg(p, i, f, klar, hk, st) {
   const ned = e('div', 'ned');
-  if (!f) { ned.append(st === 'team' ? kn(L(['The crew is busy', 'Teamet är upptaget']), 'gra', () => S.teamUpptaget('team'), { ikon: 'klocka', id: 'upptaget', barn: (p.led = e('span', 'nr')) }) : kn(L(['New film', 'Ny film']), 'gron', () => F.valjFilm(), { ikon: 'film', id: 'nyfilm', cls: 'stor' })); p.d.replaceChildren(ned); return; }
+  if (!f) { ned.append(st === 'team' ? kn(L(['The crew is busy', 'Teamet är upptaget']), 'gra', () => S.teamUpptaget('team'), { ikon: 'klocka', id: 'upptaget', barn: (p.led = e('span', 'nr')) }) : kn(L(['New film', 'Ny film']), 'gron', () => F.valjFilm({ hall: i }), { ikon: 'film', id: 'nyfilm', cls: 'stor' })); p.d.replaceChildren(ned); return; }
   if (klar) ned.append(kn(L(['Premiere!', 'Premiär!']), 'rod', () => F.premiar(i), { ikon: 'biograf', id: 'premiar', cls: 'stor puls' }));
   else {
     if (f.tag.length < 3) ned.append(kn(L(['Action!', 'Tagning!']) + ` ${f.tag.length}/3`, 'gul', () => F.tagningar(i), { ikon: 'kamera', id: 'tagning', cls: 'puls' }));
@@ -140,7 +145,7 @@ function tryck(x, y) {
   if (t.typ === 'fika') return fikat(t);
   if (t.typ === 'hund') { V.skall(); ljud('skall'); V.gnistor(t.x, t.y, 8); haptik(); return; }
   if (t.typ === 'hall') {
-    const f = M.S.hallar[t.i]; if (!f) (M.kanStarta() === 'ok' ? F.valjFilm() : S.teamUpptaget('team')); else if (M.arKlar(t.i)) F.premiar(t.i); else if (f.tag.length < 3) F.tagningar(t.i); else { V.skall(t.i); ljud('skall'); }
+    const f = M.S.hallar[t.i]; if (!f) (M.kanStarta() === 'ok' ? F.valjFilm({ hall: t.i }) : S.teamUpptaget('team')); else if (M.arKlar(t.i)) F.premiar(t.i); else if (f.tag.length < 3) F.tagningar(t.i); else { V.skall(t.i); ljud('skall'); }
     return;
   }
   ljud('klick'); if (t.typ === 'rum') S.studio('bok', t.k); else if (t.typ === 'bio') S.studio('bok', 'biograf'); else S.studio();
@@ -176,6 +181,6 @@ P.startaNotiser({
   serverInfo: () => ({ namn: M.S.namn, stjarnor: M.niva(), svit: M.S.dag.spelade, idag: M.S.idagFilmer?.dag === M.dagNr() ? M.S.idagFilmer.n : 0 }), oppnad: () => App.tillKlar(),
 });
 // den som redan hade spelat förbi en ny sak när den kom får veta det en gång
-const nyss = ['tema', 'blandning'].filter((f) => M.oppen(f) && !M.S.sett['n_' + f]); if (fanns && M.S.guideKlar && nyss.length) setTimeout(() => iKo(() => S.nyFunktion(nyss)), 1500); for (const f of nyss) M.S.sett['n_' + f] = 1;
+const nyss = ['tema', 'blandning', 'havet'].filter((f) => M.oppen(f) && !M.S.sett['n_' + f]); if (fanns && M.S.guideKlar && nyss.length) setTimeout(() => iKo(() => S.nyFunktion(nyss)), 1500); for (const f of nyss) M.S.sett['n_' + f] = 1;
 P.startaUppdatering(); P.flerSpel(); if (!M.S.guideKlar) Guide.starta();
 requestAnimationFrame(slinga); window.__dl = { M, V, App, S, F, P }; document.body.dataset.klar = '1';
