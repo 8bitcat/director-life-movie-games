@@ -367,7 +367,6 @@ export default {
  "Call the takes yourself!": "Ohjaa otot itse!",
  "Premiere your own movies": "Vie omat elokuvasi ensi-iltaan",
  "Mix genres, scripts and stars": "Yhdistele genrejä, tarinoita ja tähtiä",
- "Collect all 60 posters": "Kerää kaikki 60 julistetta",
  "Grow a barn into a film city": "Kasvata ladosta elokuvakaupunki",
  "Debut Pack": "Debyyttipaketti",
  "60 stardust, the actor Dotty Plum and a red director's chair.": "60 tähtipölyä, näyttelijä Dotty Plum ja punainen ohjaajantuoli.",
@@ -376,7 +375,7 @@ export default {
  "The Second Crew": "Toinen kuvausryhmä",
  "One extra film crew forever: shoot one more film at the same time.": "Pysyvä lisäkuvausryhmä: kuvaa yhtä elokuvaa enemmän samaan aikaan.",
  "The Monster Set": "Hirviölavaste",
- "Monster frames for all twelve sets and your posters. Looks only.": "Hirviökehykset kaikkiin kahteentoista lavasteeseen ja julisteisiisi. Vain ulkonäkö muuttuu.",
+ "Monster frames for all sets and your posters. Looks only.": "Hirviökehykset kaikkiin lavasteisiin ja julisteisiisi. Vain ulkonäkö muuttuu.",
  "Bag of Stardust": "Tähtipölypussi",
  "150 stardust for skipping waits, guest stars and set styles.": "150 tähtipölyä odotusten ohittamiseen, vieraileviin tähtiin ja lavastetyyleihin.",
  "I run a film studio in a barn in Director Life: Movie Games. Come and make movies with me!": "Pyöritän elokuvastudiota ladossa pelissä Director Life: Movie Games. Tule tekemään elokuvia kanssani!",
@@ -576,5 +575,10 @@ export default {
  "I tried to juggle on the way home. Sorry about the eggs.": "Yritin jonglöörata kotimatkalla. Anteeksi munista.",
  "A film with real bite. I roared along.": "Elokuva jossa on purevuutta. Karjuin mukana.",
  "I cannot say how good it was. It is a secret.": "En saa kertoa, miten hyvä se oli. Se on salaisuus.",
- "I came as a critic and left as a robot. Beep beep.": "Tulin kriitikkona ja lähdin robottina. Piip piip."
+ "I came as a critic and left as a robot. Beep beep.": "Tulin kriitikkona ja lähdin robottina. Piip piip.",
+ "Chest of Stardust": "Tähtipölyarkku",
+ "500 stardust for skipping waits, guest stars and set styles.": "500 tähtipölyä odotusten ohittamiseen, vieraileviin tähtiin ja lavastetyyleihin.",
+ "{0}% less per stardust than the bag": "{0} % halvempi pölyä kohti kuin pussissa",
+ "Collect all 90 posters": "Kerää kaikki 90 julistetta",
+ "Open a studio by the sea": "Avaa studio meren rannalle"
 };

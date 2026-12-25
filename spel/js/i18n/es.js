@@ -367,7 +367,6 @@ export default {
  "Call the takes yourself!": "¡Tú gritas Acción!",
  "Premiere your own movies": "Estrena tus propias películas",
  "Mix genres, scripts and stars": "Mezcla géneros, guiones y estrellas",
- "Collect all 60 posters": "Colecciona los 60 carteles",
  "Grow a barn into a film city": "De un granero a una ciudad del cine",
  "Debut Pack": "Pack Debut",
  "60 stardust, the actor Dotty Plum and a red director's chair.": "60 de polvo de estrellas, la actriz Dotty Plum y una silla roja de cineasta.",
@@ -376,7 +375,7 @@ export default {
  "The Second Crew": "El Segundo Equipo",
  "One extra film crew forever: shoot one more film at the same time.": "Un equipo de rodaje extra para siempre: rueda una película más a la vez.",
  "The Monster Set": "El Decorado Monstruo",
- "Monster frames for all twelve sets and your posters. Looks only.": "Marcos de monstruo para los doce decorados y tus carteles. Solo cambia el aspecto.",
+ "Monster frames for all sets and your posters. Looks only.": "Marcos de monstruo para todos los decorados y tus carteles. Solo cambia el aspecto.",
  "Bag of Stardust": "Bolsa de polvo de estrellas",
  "150 stardust for skipping waits, guest stars and set styles.": "150 de polvo de estrellas para evitar esperas, invitar a estrellas y comprar estilos de decorado.",
  "I run a film studio in a barn in Director Life: Movie Games. Come and make movies with me!": "Dirijo un estudio de cine en un granero en Director Life: Movie Games. ¡Ven a hacer películas conmigo!",
@@ -576,5 +575,10 @@ export default {
  "I tried to juggle on the way home. Sorry about the eggs.": "Intenté hacer malabares de camino a casa. Perdón por los huevos.",
  "A film with real bite. I roared along.": "Una película con mordisco. Yo también rugí.",
  "I cannot say how good it was. It is a secret.": "No puedo decir lo buena que era. Es un secreto.",
- "I came as a critic and left as a robot. Beep beep.": "Llegué como crítico y me fui como robot. Bip bip."
+ "I came as a critic and left as a robot. Beep beep.": "Llegué como crítico y me fui como robot. Bip bip.",
+ "Chest of Stardust": "Cofre de polvo de estrellas",
+ "500 stardust for skipping waits, guest stars and set styles.": "500 de polvo de estrellas para evitar esperas, invitar a estrellas y comprar estilos de decorado.",
+ "{0}% less per stardust than the bag": "{0} % menos por polvo que en la bolsa",
+ "Collect all 90 posters": "Colecciona los 90 carteles",
+ "Open a studio by the sea": "Abre un estudio junto al mar"
 };

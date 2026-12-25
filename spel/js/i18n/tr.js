@@ -367,7 +367,6 @@ export default {
  "Call the takes yourself!": "Motor! diyen sen ol!",
  "Premiere your own movies": "Kendi filmlerinin galasını yap",
  "Mix genres, scripts and stars": "Türleri, senaryoları ve yıldızları karıştır",
- "Collect all 60 posters": "60 afişin hepsini topla",
  "Grow a barn into a film city": "Ahırdan film şehri kur",
  "Debut Pack": "İlk Film Paketi",
  "60 stardust, the actor Dotty Plum and a red director's chair.": "60 yıldız tozu, oyuncu Dotty Plum ve kırmızı bir yönetmen koltuğu.",
@@ -376,7 +375,7 @@ export default {
  "The Second Crew": "İkinci Ekip",
  "One extra film crew forever: shoot one more film at the same time.": "Kalıcı olarak fazladan bir film ekibi: aynı anda bir film daha çek.",
  "The Monster Set": "Canavar Dekoru",
- "Monster frames for all twelve sets and your posters. Looks only.": "On iki dekorun hepsine ve afişlerine canavar çerçeveler. Yalnızca görünüm.",
+ "Monster frames for all sets and your posters. Looks only.": "Bütün dekorlara ve afişlerine canavar çerçeveler. Yalnızca görünüm.",
  "Bag of Stardust": "Yıldız Tozu Kesesi",
  "150 stardust for skipping waits, guest stars and set styles.": "Beklemeyi atlamak, konuk yıldızlar ve dekor stilleri için 150 yıldız tozu.",
  "I run a film studio in a barn in Director Life: Movie Games. Come and make movies with me!": "Director Life: Movie Games oyununda bir ahırda film stüdyosu işletiyorum. Gel, birlikte film çekelim!",
@@ -576,5 +575,10 @@ export default {
  "I tried to juggle on the way home. Sorry about the eggs.": "Eve dönerken hokkabazlık denedim. Yumurtalar için özür dilerim.",
  "A film with real bite. I roared along.": "Dişli bir film. Ben de kükredim.",
  "I cannot say how good it was. It is a secret.": "Ne kadar iyi olduğunu söyleyemem. Bu bir sır.",
- "I came as a critic and left as a robot. Beep beep.": "Eleştirmen geldim, robot çıktım. Bip bip."
+ "I came as a critic and left as a robot. Beep beep.": "Eleştirmen geldim, robot çıktım. Bip bip.",
+ "Chest of Stardust": "Yıldız Tozu Sandığı",
+ "500 stardust for skipping waits, guest stars and set styles.": "Beklemeyi atlamak, konuk yıldızlar ve dekor stilleri için 500 yıldız tozu.",
+ "{0}% less per stardust than the bag": "Toz başına keseden %{0} ucuz",
+ "Collect all 90 posters": "90 afişin hepsini topla",
+ "Open a studio by the sea": "Deniz kıyısında stüdyo aç"
 };

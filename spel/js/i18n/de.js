@@ -367,7 +367,6 @@ export default {
  "Call the takes yourself!": "Ruf selbst Action!",
  "Premiere your own movies": "Feiere deine eigenen Premieren",
  "Mix genres, scripts and stars": "Mixe Genres, Drehbücher und Stars",
- "Collect all 60 posters": "Sammle alle 60 Plakate",
  "Grow a barn into a film city": "Mach aus einer Scheune eine Filmstadt",
  "Debut Pack": "Debütpaket",
  "60 stardust, the actor Dotty Plum and a red director's chair.": "60 Sternenstaub, Dotty Plum als neuer Star und ein roter Regiestuhl.",
@@ -376,7 +375,7 @@ export default {
  "The Second Crew": "Das zweite Team",
  "One extra film crew forever: shoot one more film at the same time.": "Für immer ein zusätzliches Filmteam: Dreh einen Film mehr zur gleichen Zeit.",
  "The Monster Set": "Die Monster-Kulisse",
- "Monster frames for all twelve sets and your posters. Looks only.": "Monsterrahmen für alle zwölf Kulissen und deine Plakate. Reine Optik.",
+ "Monster frames for all sets and your posters. Looks only.": "Monsterrahmen für alle Kulissen und deine Plakate. Reine Optik.",
  "Bag of Stardust": "Beutel Sternenstaub",
  "150 stardust for skipping waits, guest stars and set styles.": "150 Sternenstaub fürs Überspringen von Wartezeiten, für Gaststars und Kulissenstile.",
  "I run a film studio in a barn in Director Life: Movie Games. Come and make movies with me!": "Ich leite in Director Life: Movie Games ein Filmstudio in einer Scheune. Komm und dreh Filme mit mir!",
@@ -576,5 +575,10 @@ export default {
  "I tried to juggle on the way home. Sorry about the eggs.": "Auf dem Heimweg habe ich jongliert. Das mit den Eiern tut mir leid.",
  "A film with real bite. I roared along.": "Ein Film mit Biss. Ich habe mitgebrüllt.",
  "I cannot say how good it was. It is a secret.": "Ich darf nicht sagen, wie gut er war. Es ist geheim.",
- "I came as a critic and left as a robot. Beep beep.": "Ich kam als Kritiker und ging als Roboter. Piep piep."
+ "I came as a critic and left as a robot. Beep beep.": "Ich kam als Kritiker und ging als Roboter. Piep piep.",
+ "Chest of Stardust": "Truhe voll Sternenstaub",
+ "500 stardust for skipping waits, guest stars and set styles.": "500 Sternenstaub fürs Überspringen von Wartezeiten, für Gaststars und Kulissenstile.",
+ "{0}% less per stardust than the bag": "{0} % günstiger pro Staub als im Beutel",
+ "Collect all 90 posters": "Sammle alle 90 Plakate",
+ "Open a studio by the sea": "Eröffne ein Studio am Meer"
 };

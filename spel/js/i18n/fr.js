@@ -367,7 +367,6 @@ export default {
  "Call the takes yourself!": "C'est toi qui cries Action !",
  "Premiere your own movies": "Présente tes propres films",
  "Mix genres, scripts and stars": "Mélange genres, scénarios et stars",
- "Collect all 60 posters": "Collectionne les 60 affiches",
  "Grow a barn into a film city": "D'une grange à une cité du cinéma",
  "Debut Pack": "Pack Débuts",
  "60 stardust, the actor Dotty Plum and a red director's chair.": "60 poussières d'étoile, l'actrice Dotty Plum et un fauteuil de cinéaste rouge.",
@@ -376,7 +375,7 @@ export default {
  "The Second Crew": "La Seconde Équipe",
  "One extra film crew forever: shoot one more film at the same time.": "Une équipe de plus pour toujours : tourne un film de plus en même temps.",
  "The Monster Set": "Le Décor Monstre",
- "Monster frames for all twelve sets and your posters. Looks only.": "Des cadres de monstre pour les douze décors et tes affiches. Purement décoratif.",
+ "Monster frames for all sets and your posters. Looks only.": "Des cadres de monstre pour tous les décors et tes affiches. Purement décoratif.",
  "Bag of Stardust": "Sac de poussière d'étoile",
  "150 stardust for skipping waits, guest stars and set styles.": "150 poussières d'étoile pour éviter l'attente, inviter des stars et changer de style de décor.",
  "I run a film studio in a barn in Director Life: Movie Games. Come and make movies with me!": "Je dirige un studio de cinéma dans une grange dans Director Life: Movie Games. Viens faire des films avec moi !",
@@ -576,5 +575,10 @@ export default {
  "I tried to juggle on the way home. Sorry about the eggs.": "J'ai essayé de jongler en rentrant. Pardon pour les œufs.",
  "A film with real bite. I roared along.": "Un film qui a du mordant. J'ai rugi avec lui.",
  "I cannot say how good it was. It is a secret.": "Je ne peux pas dire à quel point c'était bien. C'est un secret.",
- "I came as a critic and left as a robot. Beep beep.": "Venu en critique, reparti en robot. Bip bip."
+ "I came as a critic and left as a robot. Beep beep.": "Venu en critique, reparti en robot. Bip bip.",
+ "Chest of Stardust": "Coffre de poussière d'étoile",
+ "500 stardust for skipping waits, guest stars and set styles.": "500 poussières d'étoile pour éviter l'attente, inviter des stars et changer de style de décor.",
+ "{0}% less per stardust than the bag": "{0} % de moins par poussière que le sac",
+ "Collect all 90 posters": "Collectionne les 90 affiches",
+ "Open a studio by the sea": "Ouvre un studio au bord de la mer"
 };

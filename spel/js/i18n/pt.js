@@ -367,7 +367,6 @@ export default {
  "Call the takes yourself!": "Você grita: ação!",
  "Premiere your own movies": "Estreie seus próprios filmes",
  "Mix genres, scripts and stars": "Misture gêneros, roteiros e estrelas",
- "Collect all 60 posters": "Junte todos os 60 pôsteres",
  "Grow a barn into a film city": "De um celeiro a uma cidade do cinema",
  "Debut Pack": "Pacote de Estreia",
  "60 stardust, the actor Dotty Plum and a red director's chair.": "60 de poeira estelar, a estrela Dotty Plum e uma cadeira de direção vermelha.",
@@ -376,7 +375,7 @@ export default {
  "The Second Crew": "A Segunda Equipe",
  "One extra film crew forever: shoot one more film at the same time.": "Uma equipe extra para sempre: rode mais um filme ao mesmo tempo.",
  "The Monster Set": "Cenário Monstro",
- "Monster frames for all twelve sets and your posters. Looks only.": "Molduras de monstro para os doze cenários e os seus pôsteres. Só muda o visual.",
+ "Monster frames for all sets and your posters. Looks only.": "Molduras de monstro para todos os cenários e os seus pôsteres. Só muda o visual.",
  "Bag of Stardust": "Saco de Poeira Estelar",
  "150 stardust for skipping waits, guest stars and set styles.": "150 de poeira estelar para pular esperas, convidar estrelas e comprar estilos de cenário.",
  "I run a film studio in a barn in Director Life: Movie Games. Come and make movies with me!": "Eu cuido de um estúdio de cinema em um celeiro no Director Life: Movie Games. Vem fazer filmes comigo!",
@@ -576,5 +575,10 @@ export default {
  "I tried to juggle on the way home. Sorry about the eggs.": "Tentei fazer malabarismo na volta. Desculpem pelos ovos.",
  "A film with real bite. I roared along.": "Um filme com mordida. Rugi junto.",
  "I cannot say how good it was. It is a secret.": "Não posso dizer como foi bom. É segredo.",
- "I came as a critic and left as a robot. Beep beep.": "Cheguei como crítico e saí como robô. Bip bip."
+ "I came as a critic and left as a robot. Beep beep.": "Cheguei como crítico e saí como robô. Bip bip.",
+ "Chest of Stardust": "Baú de Poeira Estelar",
+ "500 stardust for skipping waits, guest stars and set styles.": "500 de poeira estelar para pular esperas, convidar estrelas e comprar estilos de cenário.",
+ "{0}% less per stardust than the bag": "{0}% menos por poeira do que no saco",
+ "Collect all 90 posters": "Junte todos os 90 pôsteres",
+ "Open a studio by the sea": "Abra um estúdio à beira-mar"
 };

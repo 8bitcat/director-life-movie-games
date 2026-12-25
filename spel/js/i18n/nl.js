@@ -367,7 +367,6 @@ export default {
  "Call the takes yourself!": "Roep zelf actie!",
  "Premiere your own movies": "Breng je eigen films in première",
  "Mix genres, scripts and stars": "Mix genres, scripts en sterren",
- "Collect all 60 posters": "Verzamel alle 60 posters",
  "Grow a barn into a film city": "Maak van een schuur een filmstad",
  "Debut Pack": "Debuutpakket",
  "60 stardust, the actor Dotty Plum and a red director's chair.": "60 sterrenstof, filmster Dotty Plum en een rode regisseursstoel.",
@@ -376,7 +375,7 @@ export default {
  "The Second Crew": "De tweede crew",
  "One extra film crew forever: shoot one more film at the same time.": "Voor altijd een extra filmcrew: neem een extra film tegelijk op.",
  "The Monster Set": "Het Monsterdecor",
- "Monster frames for all twelve sets and your posters. Looks only.": "Monsterlijsten voor alle twaalf decors en je posters. Alleen voor de sier.",
+ "Monster frames for all sets and your posters. Looks only.": "Monsterlijsten voor alle decors en je posters. Alleen voor de sier.",
  "Bag of Stardust": "Zak sterrenstof",
  "150 stardust for skipping waits, guest stars and set styles.": "150 sterrenstof om wachttijden over te slaan en voor gaststerren en decorstijlen.",
  "I run a film studio in a barn in Director Life: Movie Games. Come and make movies with me!": "Ik run een filmstudio in een schuur in Director Life: Movie Games. Kom samen met mij films maken!",
@@ -576,5 +575,10 @@ export default {
  "I tried to juggle on the way home. Sorry about the eggs.": "Ik probeerde onderweg te jongleren. Sorry van de eieren.",
  "A film with real bite. I roared along.": "Een film met beet. Ik brulde mee.",
  "I cannot say how good it was. It is a secret.": "Ik mag niet zeggen hoe goed hij was. Dat is geheim.",
- "I came as a critic and left as a robot. Beep beep.": "Ik kwam als criticus en ging weg als robot. Piep piep."
+ "I came as a critic and left as a robot. Beep beep.": "Ik kwam als criticus en ging weg als robot. Piep piep.",
+ "Chest of Stardust": "Kist sterrenstof",
+ "500 stardust for skipping waits, guest stars and set styles.": "500 sterrenstof om wachttijden over te slaan en voor gaststerren en decorstijlen.",
+ "{0}% less per stardust than the bag": "{0}% minder per stof dan in de zak",
+ "Collect all 90 posters": "Verzamel alle 90 posters",
+ "Open a studio by the sea": "Open een studio aan zee"
 };

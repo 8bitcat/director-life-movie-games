@@ -367,7 +367,6 @@ export default {
  "Call the takes yourself!": "Anda yang jerit Aksi!",
  "Premiere your own movies": "Tayangkan filem anda sendiri",
  "Mix genres, scripts and stars": "Gabungkan genre, skrip dan bintang",
- "Collect all 60 posters": "Kumpul kesemua 60 poster",
  "Grow a barn into a film city": "Ubah bangsal jadi bandar filem",
  "Debut Pack": "Pakej Sulung",
  "60 stardust, the actor Dotty Plum and a red director's chair.": "60 debu bintang, pelakon Dotty Plum dan kerusi pengarah merah.",
@@ -376,7 +375,7 @@ export default {
  "The Second Crew": "Krew Kedua",
  "One extra film crew forever: shoot one more film at the same time.": "Satu krew filem tambahan untuk selamanya: rakam satu lagi filem serentak.",
  "The Monster Set": "Latar Raksasa",
- "Monster frames for all twelve sets and your posters. Looks only.": "Bingkai raksasa untuk kesemua dua belas latar dan poster anda. Hanya rupa.",
+ "Monster frames for all sets and your posters. Looks only.": "Bingkai raksasa untuk semua latar dan poster anda. Hanya rupa.",
  "Bag of Stardust": "Uncang Debu Bintang",
  "150 stardust for skipping waits, guest stars and set styles.": "150 debu bintang untuk melangkau masa menunggu, bintang jemputan dan gaya latar.",
  "I run a film studio in a barn in Director Life: Movie Games. Come and make movies with me!": "Saya ada studio filem dalam bangsal di Director Life: Movie Games. Jom buat filem dengan saya!",
@@ -576,5 +575,10 @@ export default {
  "I tried to juggle on the way home. Sorry about the eggs.": "Saya cuba menjugel dalam perjalanan balik. Maaf tentang telur itu.",
  "A film with real bite. I roared along.": "Filem yang menggigit. Saya turut mengaum.",
  "I cannot say how good it was. It is a secret.": "Saya tak boleh kata sebagus mana. Itu rahsia.",
- "I came as a critic and left as a robot. Beep beep.": "Datang sebagai pengkritik, balik sebagai robot. Bip bip."
+ "I came as a critic and left as a robot. Beep beep.": "Datang sebagai pengkritik, balik sebagai robot. Bip bip.",
+ "Chest of Stardust": "Peti Debu Bintang",
+ "500 stardust for skipping waits, guest stars and set styles.": "500 debu bintang untuk melangkau masa menunggu, bintang jemputan dan gaya latar.",
+ "{0}% less per stardust than the bag": "{0}% kurang setiap debu berbanding uncang",
+ "Collect all 90 posters": "Kumpul kesemua 90 poster",
+ "Open a studio by the sea": "Buka studio di tepi laut"
 };

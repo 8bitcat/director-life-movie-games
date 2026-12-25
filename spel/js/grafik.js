@@ -251,6 +251,14 @@ export const slumpLook = (r) => { const v = (...a) => a[r() * a.length | 0]; ret
 export const portratt = (s, genre) => { const k = `port:${s}:${genre || ''}`; if (!minne.has(k)) { const c = document.createElement('canvas'); c.width = 64; c.height = 60; F.rita(c.getContext('2d'), look(s, genre), 'idle', 0, 0, 32, 62); minne.set(k, c); } return minne.get(k); };
 
 // ---------- affischen 60×84 bildpunkter: kulissen, stjärnan i kostym och manusets sak ----------
+// Stoftkistan i butiken: en öppen kista full av lysande stjärnstoft
+export const stoftkista = () => bild('stoftkista', 28, 26, (P) => {
+  P.rect(3, 3, 22, 7, C.tra[3]); P.rect(4, 2, 20, 1, C.tra[2]); P.rect(5, 4, 18, 5, C.tra[4]); P.rect(3, 3, 22, 1, C.tra[1]); for (const x of [6, 20]) P.rect(x, 2, 2, 8, C.gul[2]);
+  for (const [x, y, a, b] of [[8, 11, 4, 3], [14, 9, 5, 4], [20, 11, 4, 3], [11, 11, 4, 3], [17, 11, 4, 3]]) { P.ellips(x, y, a, b, C.lila[1]); P.ellips(x - 1, y - 1, a - 2, b - 2, C.lila[0]); }
+  for (const [x, y] of [[9, 9], [14, 6], [19, 9], [12, 11]]) { P.rect(x, y - 1, 1, 3, C.gul[0]); P.rect(x - 1, y, 3, 1, C.gul[0]); P.px(x, y, 0xffffff); } P.px(6, 6, C.gul[0]); P.px(22, 5, C.gul[0]);
+  P.rect(2, 13, 24, 11, C.tra[2]); P.rect(2, 13, 24, 1, C.tra[0]); P.rect(2, 14, 1, 9, C.tra[1]); P.rect(3, 18, 22, 1, C.tra[3]); P.rect(3, 22, 22, 2, C.tra[3]); P.rect(25, 14, 1, 10, C.tra[4]);
+  for (const x of [5, 20]) { P.rect(x, 13, 3, 11, C.gul[2]); P.rect(x, 13, 1, 11, C.gul[1]); P.rect(x, 13, 3, 1, C.gul[0]); } P.rect(12, 14, 5, 6, C.gul[1]); P.rect(12, 14, 5, 1, C.gul[0]); P.rect(12, 19, 5, 1, C.gul[3]); P.rect(14, 16, 1, 2, C.tra[4]);
+});
 export const temabild = (id) => bild('tema:' + id, 18, 18, (P) => { const t = TEMAN[id]; P.rect(1, 1, 16, 16, t.ram[3]); P.rect(2, 2, 14, 14, t.ram[2]); P.rect(2, 2, 14, 1, t.ram[1]); motiv(P, t.motiv, 3, 3, t.ram); }, false);
 export const rambild = (id) => bild('ram:' + id, 30, 42, (P) => { P.rect(0, 0, 30, 42, 0xfff0d0); if (id) temaram(P, TEMAN[id], 30, 42); else { P.ram(0, 0, 30, 42, C.tra[3]); P.ram(1, 1, 28, 40, C.tra[1]); } }, false);
 export function affisch(genre, manus, stjarna, ram = '') {

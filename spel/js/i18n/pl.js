@@ -367,7 +367,6 @@ export default {
  "Call the takes yourself!": "Krzyknij: Akcja!",
  "Premiere your own movies": "Miej własne premiery",
  "Mix genres, scripts and stars": "Mieszaj gatunki, scenariusze i gwiazdy",
- "Collect all 60 posters": "Zbierz wszystkie 60 plakatów",
  "Grow a barn into a film city": "Zmień stodołę w filmowe miasto",
  "Debut Pack": "Pakiet na debiut",
  "60 stardust, the actor Dotty Plum and a red director's chair.": "60 porcji gwiezdnego pyłu, Dotty Plum w obsadzie i czerwone krzesło reżyserskie.",
@@ -376,7 +375,7 @@ export default {
  "The Second Crew": "Druga ekipa",
  "One extra film crew forever: shoot one more film at the same time.": "Dodatkowa ekipa filmowa na zawsze: kręć o jeden film więcej naraz.",
  "The Monster Set": "Potworna sceneria",
- "Monster frames for all twelve sets and your posters. Looks only.": "Potworne ramy do wszystkich dwunastu scenerii i plakatów. Zmienia tylko wygląd.",
+ "Monster frames for all sets and your posters. Looks only.": "Potworne ramy do wszystkich scenerii i plakatów. Zmienia tylko wygląd.",
  "Bag of Stardust": "Worek gwiezdnego pyłu",
  "150 stardust for skipping waits, guest stars and set styles.": "150 porcji gwiezdnego pyłu na skracanie czekania, występy gościnne i style scenerii.",
  "I run a film studio in a barn in Director Life: Movie Games. Come and make movies with me!": "Prowadzę studio filmowe w stodole w Director Life: Movie Games. Chodź kręcić filmy ze mną!",
@@ -576,5 +575,10 @@ export default {
  "I tried to juggle on the way home. Sorry about the eggs.": "W drodze do domu próbowałem żonglować. Przepraszam za jajka.",
  "A film with real bite. I roared along.": "Film z pazurem. Ryczałem razem z nim.",
  "I cannot say how good it was. It is a secret.": "Nie mogę powiedzieć, jaki był dobry. To tajemnica.",
- "I came as a critic and left as a robot. Beep beep.": "Przyszedłem jako krytyk, wyszedłem jako robot. Bip bip."
+ "I came as a critic and left as a robot. Beep beep.": "Przyszedłem jako krytyk, wyszedłem jako robot. Bip bip.",
+ "Chest of Stardust": "Skrzynia gwiezdnego pyłu",
+ "500 stardust for skipping waits, guest stars and set styles.": "500 porcji gwiezdnego pyłu na skracanie czekania, występy gościnne i style scenerii.",
+ "{0}% less per stardust than the bag": "{0}% taniej za pył niż w worku",
+ "Collect all 90 posters": "Zbierz wszystkie 90 plakatów",
+ "Open a studio by the sea": "Otwórz studio nad morzem"
 };

@@ -148,8 +148,9 @@ export function nyttPass() { S.pass++; const d = dagNr(); if (S.dag.nr !== d) { 
 export const mynt = () => Math.floor(S.mynt);
 
 // ---------- köpen i App Store: vad som levereras ----------
+const FLERGANG = ['stoft', 'stoftstor'];   // går att köpa hur många gånger som helst
 export function geKop(k) {
-  const K = B.KOP[k]; if (!K) return false; if (k !== 'stoft') { if (S.agt[k]) return false; S.agt[k] = 1; }
+  const K = B.KOP[k]; if (!K) return false; if (!FLERGANG.includes(k)) { if (S.agt[k]) return false; S.agt[k] = 1; }
   if (K.stoft) geStoft(K.stoft + (k === 'filmstad' && S.agt.team ? K.teamErsattning : 0), 'kop'); if (k === 'monster' || k === 'filmstad') { S.stil.monster = 1; S.agt.monster = 1; } sag('kopSpel', k); return true;
 }
 // Högst ett erbjudande per pass, oavsett sort

@@ -366,8 +366,7 @@ export default {
  "Monster": "Monster",
  "Call the takes yourself!": "Råb selv action!",
  "Premiere your own movies": "Hold premiere på dine egne film",
- "Mix genres, scripts and stars": "Bland genrer, manuskripter og stjerner",
- "Collect all 60 posters": "Saml alle 60 plakater",
+ "Mix genres, scripts and stars": "Bland genrer, manus og stjerner",
  "Grow a barn into a film city": "Gør en lade til en filmby",
  "Debut Pack": "Debutpakken",
  "60 stardust, the actor Dotty Plum and a red director's chair.": "60 stjernestøv, skuespilleren Dotty Plum og en rød instruktørstol.",
@@ -376,7 +375,7 @@ export default {
  "The Second Crew": "Det andet hold",
  "One extra film crew forever: shoot one more film at the same time.": "Et ekstra filmhold for altid: Optag en film mere på samme tid.",
  "The Monster Set": "Monsterkulissen",
- "Monster frames for all twelve sets and your posters. Looks only.": "Monsterrammer til alle tolv kulisser og dine plakater. Kun til pynt.",
+ "Monster frames for all sets and your posters. Looks only.": "Monsterrammer til alle kulisser og dine plakater. Kun til pynt.",
  "Bag of Stardust": "Pose med stjernestøv",
  "150 stardust for skipping waits, guest stars and set styles.": "150 stjernestøv til at springe ventetid over, til gæstestjerner og til kulissestile.",
  "I run a film studio in a barn in Director Life: Movie Games. Come and make movies with me!": "Jeg driver et filmstudio i en lade i Director Life: Movie Games. Kom og lav film sammen med mig!",
@@ -576,5 +575,10 @@ export default {
  "I tried to juggle on the way home. Sorry about the eggs.": "Jeg prøvede at jonglere på vej hjem. Undskyld for æggene.",
  "A film with real bite. I roared along.": "En film med rigtigt bid. Jeg brølede med.",
  "I cannot say how good it was. It is a secret.": "Jeg må ikke sige, hvor god den var. Det er hemmeligt.",
- "I came as a critic and left as a robot. Beep beep.": "Jeg kom som anmelder og gik hjem som robot. Bip bip."
+ "I came as a critic and left as a robot. Beep beep.": "Jeg kom som anmelder og gik hjem som robot. Bip bip.",
+ "Chest of Stardust": "Kiste med stjernestøv",
+ "500 stardust for skipping waits, guest stars and set styles.": "500 stjernestøv til at springe ventetid over, til gæstestjerner og til kulissestile.",
+ "{0}% less per stardust than the bag": "{0} % mindre pr. støv end i posen",
+ "Collect all 90 posters": "Saml alle 90 plakater",
+ "Open a studio by the sea": "Åbn et studie ved havet"
 };

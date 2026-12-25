@@ -23,8 +23,9 @@ export const PRODUKTER = {
   debut: { usd: '$0.99', kr: 12, once: true, namn: ['Debut Pack', 'Debutpaketet'], text: ['60 stardust, the actor Dotty Plum and a red director\'s chair.', '60 stjärnstoft, skådespelaren Dotty Plum och en röd regissörsstol.'] },
   filmstad: { usd: '$9.99', kr: 119, once: true, namn: ['The Whole Film City', 'Hela filmstaden'], text: ['The Second Crew, the Monster Set, 500 stardust and a golden camera.', 'Andra teamet, Monsterkulissen, 500 stjärnstoft och en guldkamera.'] },
   team: { usd: '$4.99', kr: 59, once: true, namn: ['The Second Crew', 'Andra teamet'], text: ['One extra film crew forever: shoot one more film at the same time.', 'Ett extra filmteam för alltid: spela in en film till samtidigt.'] },
-  monster: { usd: '$2.99', kr: 39, once: true, namn: ['The Monster Set', 'Monsterkulissen'], text: ['Monster frames for all twelve sets and your posters. Looks only.', 'Monsterramar till alla tolv kulisser och dina affischer. Bara utseende.'] },
+  monster: { usd: '$2.99', kr: 39, once: true, namn: ['The Monster Set', 'Monsterkulissen'], text: ['Monster frames for all sets and your posters. Looks only.', 'Monsterramar till alla kulisser och dina affischer. Bara utseende.'] },
   stoft: { usd: '$1.99', kr: 29, namn: ['Bag of Stardust', 'Stoftpåsen'], text: ['150 stardust for skipping waits, guest stars and set styles.', '150 stjärnstoft till att spola fram, gästroller och kulisstilar.'] },
+  stoftstor: { usd: '$4.99', kr: 59, namn: ['Chest of Stardust', 'Stoftkistan'], text: ['500 stardust for skipping waits, guest stars and set styles.', '500 stjärnstoft till att spola fram, gästroller och kulisstilar.'] },
 };
 const PFX = BUNDLE + '.';
 const TESTKOP = Q.has('testkop');
@@ -33,10 +34,12 @@ export const kanKopa = () => !!NP() || TESTKOP;
 const priser = {}, belopp = {};
 // hur mycket billigare Hela filmstaden är än delarna köpta var för sig, räknat ur App Stores egna priser → procent eller 0
 export function spar(){
-  const p = (k) => belopp[k] || (TESTKOP ? PRODUKTER[k].kr : 0), f = p('filmstad'), t = p('team'), m = p('monster'), s = p('stoft');
+  const p = (k) => belopp[k] || (TESTKOP ? PRODUKTER[k].kr : 0), f = p('filmstad'), t = p('team'), m = p('monster'), s = p('stoft'), b = p('stoftstor');
   if(!f || !t || !m || !s) return 0;
-  const n = Math.floor((1 - f / (t + m + s * 500 / 150)) * 100); return n >= 10 ? n : 0;
+  const n = Math.floor((1 - f / (t + m + Math.min(s * 500 / 150, b || Infinity))) * 100); return n >= 10 ? n : 0;   // stoftet räknas till det billigaste priset
 }
+// hur mycket mindre stoftet kostar i kistan än i påsen → procent eller 0
+export function sparStoft(){ const p = (k) => belopp[k] || (TESTKOP ? PRODUKTER[k].kr : 0), s = p('stoft') / 150, b = p('stoftstor') / 500; const n = s && b ? Math.floor((1 - b / s) * 100) : 0; return n >= 10 ? n : 0; }
 export const prisText = (k) => priser[k] || (NP() ? '...' : PRODUKTER[k].usd);
 // p7: ett köp visas bara när App Store har svarat med produkten (eller i proven med ?testkop=1)
 export const laddad = (k) => !!priser[k] || TESTKOP;
